@@ -14,12 +14,10 @@
   html,body{height:100%;}
   body{
     font-family:"Segoe UI",system-ui,-apple-system,sans-serif; color:var(--cream);
-    background:
-      radial-gradient(1100px 520px at 50% 38%, #3d2712 0%, #241608 52%, #120a04 100%);
+    background:radial-gradient(1100px 520px at 50% 38%, #3d2712 0%, #241608 52%, #120a04 100%);
     overflow:hidden; user-select:none; -webkit-user-select:none;
   }
-  /* woven batik backdrop: layered repeating motifs, pure CSS */
-  body::before{
+  body::before{ /* woven batik backdrop, pure CSS */
     content:""; position:fixed; inset:0; pointer-events:none; opacity:.16;
     background:
       radial-gradient(circle at 12px 12px, transparent 7px, rgba(217,164,65,.55) 7.5px, transparent 8.5px),
@@ -47,7 +45,7 @@
   .hbtn:hover{border-color:var(--gold); color:var(--gold2);}
   main{flex:1; display:flex; min-height:0;}
   aside{
-    width:208px; flex:0 0 208px; padding:14px 14px 10px; display:flex; flex-direction:column; gap:12px;
+    width:208px; flex:0 0 208px; padding:14px 14px 10px; display:flex; flex-direction:column; gap:11px;
     background:var(--panel);
   }
   aside.left{border-right:1px solid var(--line);}
@@ -69,6 +67,13 @@
   .trump-card .tsub{font-size:11px; color:#d8c49a;}
   .rule{font-size:12.5px; line-height:1.5; color:#e8d9b8;}
   .rule b{color:var(--gold2);}
+  #history{display:flex; gap:5px;}
+  .hist{
+    width:24px; height:24px; border-radius:7px; border:1.5px dashed rgba(217,164,65,.45);
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#8a744e;
+  }
+  .hist.you{background:var(--gold); border-style:solid; color:#2a1a0c;}
+  .hist.ai{background:var(--parang); border-style:solid; color:#ffe9df;}
   #log{display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:#e8d9b8; overflow:hidden;}
   #log .entry{border-left:3px solid var(--line); padding:2px 0 2px 8px; line-height:1.35;}
   #log .entry.win{border-color:var(--gold);}
@@ -145,7 +150,6 @@
   .played-you{animation:play-in .38s ease both;}
   .played-ai{animation:play-in-ai .38s ease both;}
   .banner-pop{animation:banner-pop .4s ease both;}
-  /* overlays: title / end / help */
   .overlay{position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
     background:radial-gradient(900px 500px at 50% 42%, rgba(61,39,18,.88), rgba(10,6,2,.94));}
   .overlay[hidden]{display:none;}
@@ -191,16 +195,18 @@
   <main>
     <aside class="left">
       <div class="panel-title">Score — tricks won</div>
-      <div class="score-row"><div class="who">You<small id="you-sub">the challenger</small></div><div class="big-score" id="score-you">0</div></div>
+      <div class="score-row"><div class="who">You<small>the challenger</small></div><div class="big-score" id="score-you">0</div></div>
       <div class="pips" id="pips-you"></div>
       <div class="score-row"><div class="who">Laras<small>the batik master</small></div><div class="big-score" id="score-ai">0</div></div>
       <div class="pips" id="pips-ai"></div>
-      <div class="panel-title" style="margin-top:6px">Trump this match</div>
+      <div class="panel-title" style="margin-top:4px">Trick history</div>
+      <div id="history"></div>
+      <div class="panel-title" style="margin-top:4px">Trump this match</div>
       <div class="trump-card" id="trump-panel"></div>
       <p class="rule">Trump beats the led suit. Next match, a new motif rules.</p>
-      <div class="panel-title" style="margin-top:6px">The deck</div>
-      <p class="rule"><span style="color:#7db3e8">●</span> Mega Mendung<br>
-        <span style="color:#e8b34b">●</span> Kawung<br>
+      <div class="panel-title" style="margin-top:4px">The deck</div>
+      <p class="rule"><span style="color:#7db3e8">●</span> Mega Mendung ·
+        <span style="color:#e8b34b">●</span> Kawung ·
         <span style="color:#e07a5f">●</span> Parang<br>
         30 cards, values 1–10, six dealt to each duellist.</p>
     </aside>
@@ -345,7 +351,7 @@ const G = {
   trick: { you: null, ai: null },
   score: { you: 0, ai: 0 },
   series: { you: 0, ai: 0, draws: 0 },
-  trickNo: 1, busy: false, lastWinner: null, log: [],
+  trickNo: 1, busy: false, lastWinner: null, log: [], history: [],
   justPlayed: null,         // "you" | "ai" for the entry animation
   dealtAt: 0,
 };
@@ -368,7 +374,7 @@ function startMatch() {
   G.trickNo = 1;
   G.trick = { you: null, ai: null };
   G.leader = G.matchNo % 2 === 1 ? "you" : "ai"; // first lead alternates
-  G.lastWinner = null; G.log = []; G.busy = false; G.justPlayed = null;
+  G.lastWinner = null; G.log = []; G.history = []; G.busy = false; G.justPlayed = null;
   G.screen = "playing"; G.dealtAt = Date.now();
   $("title-screen").hidden = true;
   $("end-screen").hidden = true;
@@ -395,7 +401,8 @@ const cardName = (c) => `${suitOf(c).short} ${c.value}`;
 /* ---------- Laras, the AI ----------
    Follows with the cheapest winning card; if she cannot win she sheds her
    lowest non-trump. Leading, she probes with a strong non-trump and keeps
-   trumps for stealing tricks, unless only trumps remain. */
+   trumps for stealing tricks. In the endgame (two tricks left) she leads
+   her highest trump to draw yours out while she still holds the lead. */
 function aiChoose() {
   const led = G.trick.you;
   const legal = legalCards(G.ai, led);
@@ -407,6 +414,8 @@ function aiChoose() {
       (a.suit === G.trump) - (b.suit === G.trump) || a.value - b.value);
     return shed[0];
   }
+  const trumps = G.ai.filter((c) => c.suit === G.trump).sort((a, b) => b.value - a.value);
+  if (G.ai.length <= 2 && trumps.length && trumps[0].value >= 8) return trumps[0];
   const nonTrump = G.ai.filter((c) => c.suit !== G.trump).sort((a, b) => b.value - a.value);
   if (nonTrump.length) {
     // lead the strongest card of her longest non-trump suit
@@ -458,6 +467,7 @@ function resolveTrick() {
   G.lastWinner = winner;
   setTimeout(() => {
     G.score[winner] += 1;
+    G.history.push(winner);
     const trumped = followCard.suit === G.trump && leadCard.suit !== G.trump;
     G.log.unshift({
       cls: winner === "you" ? "win" : "lose",
@@ -573,6 +583,10 @@ function render() {
     (_, i) => `<span class="pip ${i < G.score.you ? "on" : ""}"></span>`).join("");
   $("pips-ai").innerHTML = Array.from({ length: HAND_SIZE },
     (_, i) => `<span class="pip ${i < G.score.ai ? "on" : ""}"></span>`).join("");
+  $("history").innerHTML = Array.from({ length: HAND_SIZE }, (_, i) => {
+    const w = G.history[i];
+    return `<span class="hist ${w || ""}" title="Trick ${i + 1}${w ? `: ${w === "you" ? "you" : "Laras"}` : ""}">${i + 1}</span>`;
+  }).join("");
   $("trump-panel").innerHTML =
     `<div class="motif">${motifSVG(G.trump, trumpSuit.color)}</div>
      <div><div class="tname">${trumpSuit.name}</div><div class="tsub">beats every other motif</div></div>`;
@@ -662,6 +676,7 @@ function stageShot(kind) {
   $("title-screen").hidden = true;
   if (kind === "play") {
     G.score = { you: 1, ai: 1 }; G.trickNo = 3; G.leader = "ai";
+    G.history = ["ai", "you"];
     G.ai = [{ suit: "mendung", value: 8 }, { suit: "kawung", value: 4 }, { suit: "parang", value: 2 }];
     G.trick = { you: null, ai: { suit: "parang", value: 7 } };
     G.you = [
@@ -677,6 +692,7 @@ function stageShot(kind) {
   } else if (kind === "win" || kind === "loss") {
     const win = kind === "win";
     G.score = win ? { you: 4, ai: 2 } : { you: 2, ai: 4 };
+    G.history = win ? ["you", "ai", "you", "you", "ai", "you"] : ["ai", "you", "ai", "ai", "you", "ai"];
     G.trickNo = 6; G.you = []; G.ai = [];
     G.trick = { you: null, ai: null };
     G.log = [{ cls: win ? "win" : "lose",
