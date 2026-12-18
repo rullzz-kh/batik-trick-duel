@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-card-game-20261218-0000/rullzz-kh/batik-trick-duel/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 [![reward](https://make.fun/badge/best-card-game-20261218-0000/rullzz-kh/batik-trick-duel/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
-**21 Rainbow Duel** — a bright blackjack duel against the Robo-Dealer. Hit, stand, double, bet chips, chase a Rainbow 21 for 1.5x, and pick your dealer: Friendly, Classic, or Ruthless. First to 5 rounds wins.
+**21 Rainbow Duel** — a bright blackjack duel against the Robo-Dealer. Hit, stand, double, bet chips, chase a Rainbow 21 for 1.5x, and pick your dealer: Friendly, Classic, or Ruthless. First to 5 rounds wins. Twist: three one-use **Power Cards** per match — 🔮 Peek the dealer's hole card, 🛡️ Shield to survive one bust, 🔄 Swap your last card.
 
 Everything is original and self-contained: `game/index.html` is one static file
 with inline CSS, inline SVG motif art and a WebAudio synth — no libraries, no

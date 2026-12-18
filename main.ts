@@ -1,8 +1,10 @@
 // 21 Rainbow Duel — make.fun entrypoint (Node 22, standard library only).
 //
 // The game itself is the static site under game/ (one self-contained
-// index.html: inline CSS, inline SVG motif art, a WebAudio synth, and the
-// full trick-taking rules + AI). This program hands the entry in: it copies
+// index.html: inline CSS, a WebAudio synth, and the full blackjack-duel
+// rules — hit/stand/double, chips and bets, three dealer personalities,
+// Rainbow 21 at 1.5x, and one-use Power Cards: Peek, Shield, Swap).
+// This program hands the entry in: it copies
 // game/ and screenshots/ beside this file into the output directory and
 // writes dossier.json with the vendored make.fun library, which is what
 // the judge reads.
