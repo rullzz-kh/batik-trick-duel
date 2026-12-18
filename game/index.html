@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batik Trick Duel</title>
+<style>
+  :root{
+    --ink:#2a1a0c; --cream:#f7ecd4; --cream2:#efe0c2; --gold:#d9a441; --gold2:#f0c877;
+    --mendung:#2e6fb7; --kawung:#c98a1b; --parang:#b5442c;
+    --panel:rgba(24,14,6,.82); --line:rgba(217,164,65,.45);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif; color:var(--cream);
+    background:
+      radial-gradient(1100px 520px at 50% 38%, #3d2712 0%, #241608 52%, #120a04 100%);
+    overflow:hidden; user-select:none; -webkit-user-select:none;
+  }
+  /* woven batik backdrop: layered repeating motifs, pure CSS */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.16;
+    background:
+      radial-gradient(circle at 12px 12px, transparent 7px, rgba(217,164,65,.55) 7.5px, transparent 8.5px),
+      radial-gradient(circle at 36px 36px, transparent 7px, rgba(217,164,65,.35) 7.5px, transparent 8.5px);
+    background-size:48px 48px;
+  }
+  #app{position:relative; height:100%; display:flex; flex-direction:column;}
+  header{
+    display:flex; align-items:center; gap:14px; padding:7px 16px;
+    background:linear-gradient(180deg, rgba(10,6,2,.92), rgba(10,6,2,.55));
+    border-bottom:1px solid var(--line); z-index:5;
+  }
+  .brand{font-family:Georgia,"Times New Roman",serif; font-size:19px; letter-spacing:.14em; color:var(--gold2); white-space:nowrap;}
+  .brand b{color:var(--cream); font-weight:700;}
+  .chip{
+    display:inline-flex; align-items:center; gap:7px; padding:4px 12px; border:1px solid var(--line);
+    border-radius:999px; background:rgba(0,0,0,.35); font-size:13px; white-space:nowrap;
+  }
+  .chip .dot{width:11px; height:11px; border-radius:50%; box-shadow:0 0 0 2px rgba(255,255,255,.18) inset;}
+  .spacer{flex:1;}
+  .hbtn{
+    background:rgba(0,0,0,.35); color:var(--cream); border:1px solid var(--line); border-radius:999px;
+    padding:5px 13px; font-size:13px; cursor:pointer; font-family:inherit;
+  }
+  .hbtn:hover{border-color:var(--gold); color:var(--gold2);}
+  main{flex:1; display:flex; min-height:0;}
+  aside{
+    width:208px; flex:0 0 208px; padding:14px 14px 10px; display:flex; flex-direction:column; gap:12px;
+    background:var(--panel);
+  }
+  aside.left{border-right:1px solid var(--line);}
+  aside.right{border-left:1px solid var(--line);}
+  .panel-title{font-size:11px; letter-spacing:.22em; color:var(--gold); text-transform:uppercase;}
+  .score-row{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .who{font-size:15px; font-weight:600;}
+  .who small{display:block; font-size:11px; font-weight:400; color:#cbb489;}
+  .pips{display:flex; gap:4px;}
+  .pip{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--gold); background:transparent;}
+  .pip.on{background:var(--gold); box-shadow:0 0 7px rgba(217,164,65,.8);}
+  .big-score{font-family:Georgia,serif; font-size:34px; color:var(--gold2); line-height:1;}
+  .trump-card{
+    border:1px solid var(--line); border-radius:12px; padding:9px 11px; background:rgba(0,0,0,.32);
+    display:flex; align-items:center; gap:10px;
+  }
+  .trump-card .motif{width:38px; height:38px; flex:0 0 38px;}
+  .trump-card .tname{font-family:Georgia,serif; font-size:16px; color:var(--cream);}
+  .trump-card .tsub{font-size:11px; color:#d8c49a;}
+  .rule{font-size:12.5px; line-height:1.5; color:#e8d9b8;}
+  .rule b{color:var(--gold2);}
+  #log{display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:#e8d9b8; overflow:hidden;}
+  #log .entry{border-left:3px solid var(--line); padding:2px 0 2px 8px; line-height:1.35;}
+  #log .entry.win{border-color:var(--gold);}
+  #log .entry.lose{border-color:var(--parang);}
+  .keys{margin-top:auto; font-size:11.5px; color:#bfa77e; line-height:1.6;}
+  kbd{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); border-bottom-width:2px;
+      border-radius:4px; padding:0 5px; font-family:inherit; font-size:11px;}
+  #table{flex:1; position:relative; display:flex; flex-direction:column; align-items:center; min-width:0;
+    padding:6px 10px 4px;}
+  .hand-label{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:#d8c49a; display:flex; gap:8px; align-items:center;}
+  .hand-label .turn-dot{width:8px;height:8px;border-radius:50%;background:#5a4630;}
+  .hand-label.active{color:var(--gold2);}
+  .hand-label.active .turn-dot{background:var(--gold); box-shadow:0 0 8px var(--gold);}
+  .hand{display:flex; justify-content:center; align-items:flex-end;}
+  #ai-hand{height:86px; align-items:flex-start; padding-top:4px;}
+  #player-hand{height:128px;}
+  .card{
+    position:relative; border-radius:10px; background:linear-gradient(160deg,#fdf6e3,var(--cream2));
+    color:var(--ink); box-shadow:0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(120,84,30,.35);
+    flex:0 0 auto;
+  }
+  .card .corner{position:absolute; top:5px; left:7px; text-align:center; line-height:1; font-weight:800;}
+  .card .corner .v{font-size:19px; font-family:Georgia,serif;}
+  .card .corner .s{font-size:8.5px; letter-spacing:.08em; text-transform:uppercase; margin-top:2px;}
+  .card .corner.br{top:auto; left:auto; bottom:5px; right:7px; transform:rotate(180deg);}
+  .card .corner.br .s{display:none;}
+  .card .motif{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;}
+  .card .motif svg{width:62%; height:62%;}
+  .card .band{position:absolute; left:0; right:0; bottom:27px; text-align:center; font-size:9.5px;
+    letter-spacing:.16em; text-transform:uppercase; font-weight:700;}
+  .card.trump{box-shadow:0 6px 16px rgba(0,0,0,.55), inset 0 0 0 2px var(--gold), 0 0 14px rgba(217,164,65,.45);}
+  .card .trump-tag{position:absolute; top:-9px; right:-6px; background:var(--gold); color:#2a1a0c;
+    font-size:9px; font-weight:800; letter-spacing:.1em; padding:2px 7px; border-radius:999px;
+    box-shadow:0 2px 6px rgba(0,0,0,.5); z-index:2;}
+  .back{
+    background:
+      radial-gradient(circle at 50% 42%, rgba(240,200,119,.9) 0 9px, transparent 10px),
+      repeating-radial-gradient(circle at 50% 42%, rgba(217,164,65,.5) 0 2px, transparent 2px 11px),
+      linear-gradient(160deg,#4a2c10,#2a1808);
+    border:2px solid rgba(217,164,65,.75);
+  }
+  .back::after{content:"BATIK"; position:absolute; left:0; right:0; bottom:9px; text-align:center;
+    font-size:9px; letter-spacing:.34em; color:var(--gold2); font-weight:700;}
+  #ai-hand .card{width:58px; height:82px; margin:0 -7px; transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));}
+  #player-hand .card{width:88px; height:122px; margin:0 -6px; transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));
+    transition:transform .16s ease, filter .16s ease;}
+  #player-hand .card.legal{cursor:pointer;}
+  #player-hand .card.legal:hover,#player-hand .card.legal:focus-visible{
+    transform:rotate(0deg) translateY(-20px) scale(1.05); z-index:4; outline:none;
+    box-shadow:0 14px 26px rgba(0,0,0,.6), inset 0 0 0 2px var(--gold), 0 0 18px rgba(217,164,65,.65);}
+  #player-hand .card.illegal{filter:grayscale(.55) brightness(.62);}
+  #player-hand .card .key-hint{position:absolute; top:-11px; left:-7px; width:19px; height:19px; border-radius:50%;
+    background:#1c1106; color:var(--gold2); border:1px solid var(--gold); font-size:11px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; z-index:2;}
+  #center{flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:0;}
+  #trick{display:flex; align-items:center; gap:54px; height:116px; padding:10px 46px; border-radius:50%;
+    background:radial-gradient(closest-side, rgba(217,164,65,.13), rgba(217,164,65,.03) 72%, transparent);
+    box-shadow:inset 0 0 0 1.5px rgba(217,164,65,.28), inset 0 0 0 9px rgba(0,0,0,.14);}
+  .slot{width:80px; height:112px; border:2px dashed rgba(217,164,65,.4); border-radius:12px;
+    display:flex; align-items:center; justify-content:center; color:rgba(240,200,119,.65);
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase; text-align:center; position:relative;}
+  .slot .card{width:80px; height:112px; position:absolute; inset:-2px;}
+  .slot.won{border-color:var(--gold); box-shadow:0 0 22px rgba(217,164,65,.55);}
+  .vs{font-family:Georgia,serif; font-style:italic; color:var(--gold); font-size:17px;}
+  #banner{min-height:26px; font-family:Georgia,serif; font-size:20px; color:var(--gold2); text-align:center;
+    text-shadow:0 2px 10px rgba(0,0,0,.7);}
+  #prompt{font-size:14.5px; color:var(--cream); text-align:center; min-height:20px;}
+  #prompt b{color:var(--gold2);}
+  @keyframes deal-in{from{transform:translateY(46px) rotate(4deg); opacity:0;} to{opacity:1;}}
+  @keyframes play-in{from{transform:translateY(70px) scale(.8); opacity:0;} to{transform:none; opacity:1;}}
+  @keyframes play-in-ai{from{transform:translateY(-70px) scale(.8); opacity:0;} to{transform:none; opacity:1;}}
+  @keyframes banner-pop{0%{transform:scale(.8); opacity:0;} 60%{transform:scale(1.07);} 100%{transform:scale(1); opacity:1;}}
+  .dealt{animation:deal-in .45s ease both;}
+  .played-you{animation:play-in .38s ease both;}
+  .played-ai{animation:play-in-ai .38s ease both;}
+  .banner-pop{animation:banner-pop .4s ease both;}
+  /* overlays: title / end / help */
+  .overlay{position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(900px 500px at 50% 42%, rgba(61,39,18,.88), rgba(10,6,2,.94));}
+  .overlay[hidden]{display:none;}
+  .sheet{text-align:center; max-width:860px; padding:10px 30px; position:relative;}
+  .kicker{letter-spacing:.34em; font-size:12px; color:var(--gold); text-transform:uppercase;}
+  h1{font-family:Georgia,"Times New Roman",serif; font-size:52px; line-height:1.02; color:var(--cream);
+     text-shadow:0 4px 24px rgba(0,0,0,.8); margin:6px 0 2px;}
+  h1 .gold{color:var(--gold2);}
+  .tagline{font-size:15.5px; color:#e8d9b8; margin-bottom:4px;}
+  .fan{display:flex; justify-content:center; height:132px; align-items:flex-end; margin:2px 0 8px;}
+  .fan .card{width:94px; height:130px; margin:0 -16px; transform:rotate(var(--tilt)) translateY(var(--lift));}
+  .rules{display:flex; gap:12px; justify-content:center; margin:6px 0 12px;}
+  .rule-card{width:238px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,.38);
+    padding:10px 13px; font-size:13px; line-height:1.45; color:#e8d9b8; text-align:left;}
+  .rule-card b{color:var(--gold2); display:block; font-size:13.5px; margin-bottom:2px;}
+  .big-btn{
+    font-family:Georgia,serif; font-size:21px; letter-spacing:.06em; cursor:pointer;
+    color:#2a1a0c; background:linear-gradient(180deg,var(--gold2),var(--gold));
+    border:none; border-radius:999px; padding:13px 46px; box-shadow:0 8px 24px rgba(0,0,0,.55);
+  }
+  .big-btn:hover{filter:brightness(1.08);}
+  .sub-note{margin-top:10px; font-size:12.5px; color:#bfa77e;}
+  .final-score{font-family:Georgia,serif; font-size:76px; color:var(--gold2); line-height:1; margin:4px 0;}
+  .petal{position:absolute; width:11px; height:16px; border-radius:60% 0 60% 0; opacity:.9; pointer-events:none;}
+  @keyframes fall{from{transform:translateY(-30px) rotate(0deg);} to{transform:translateY(430px) rotate(340deg);}}
+  .help-list{text-align:left; font-size:15px; line-height:1.65; color:#e8d9b8; max-width:560px; margin:10px auto 18px;}
+  .help-list b{color:var(--gold2);}
+  #status{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
+  @media (max-width:900px){ aside{display:none;} h1{font-size:44px;} .rules{flex-direction:column; align-items:center;} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><b>BATIK</b> TRICK DUEL</div>
+    <span class="chip" id="trump-chip"></span>
+    <span class="chip" id="trick-chip"></span>
+    <div class="spacer"></div>
+    <span class="chip" id="series-chip"></span>
+    <button class="hbtn" id="help-btn" type="button">How to play</button>
+    <button class="hbtn" id="sound-btn" type="button">Sound: on</button>
+  </header>
+  <main>
+    <aside class="left">
+      <div class="panel-title">Score — tricks won</div>
+      <div class="score-row"><div class="who">You<small id="you-sub">the challenger</small></div><div class="big-score" id="score-you">0</div></div>
+      <div class="pips" id="pips-you"></div>
+      <div class="score-row"><div class="who">Laras<small>the batik master</small></div><div class="big-score" id="score-ai">0</div></div>
+      <div class="pips" id="pips-ai"></div>
+      <div class="panel-title" style="margin-top:6px">Trump this match</div>
+      <div class="trump-card" id="trump-panel"></div>
+      <p class="rule">Trump beats the led suit. Next match, a new motif rules.</p>
+      <div class="panel-title" style="margin-top:6px">The deck</div>
+      <p class="rule"><span style="color:#7db3e8">●</span> Mega Mendung<br>
+        <span style="color:#e8b34b">●</span> Kawung<br>
+        <span style="color:#e07a5f">●</span> Parang<br>
+        30 cards, values 1–10, six dealt to each duellist.</p>
+    </aside>
+    <section id="table">
+      <div class="hand-label" id="ai-label"><span class="turn-dot"></span>Laras · <span id="ai-count"></span></div>
+      <div class="hand" id="ai-hand"></div>
+      <div id="center">
+        <div id="banner"></div>
+        <div id="trick">
+          <div class="slot" id="slot-ai">Laras</div>
+          <div class="vs">vs</div>
+          <div class="slot" id="slot-you">You</div>
+        </div>
+        <div id="prompt"></div>
+      </div>
+      <div class="hand" id="player-hand"></div>
+      <div class="hand-label" id="you-label"><span class="turn-dot"></span>Your hand — click a glowing card</div>
+    </section>
+    <aside class="right">
+      <div class="panel-title">How a trick works</div>
+      <p class="rule"><b>Follow suit</b> if you can — dimmed cards are locked.</p>
+      <p class="rule"><b>Highest trump</b> wins; with no trump, the highest card of the led suit wins.</p>
+      <p class="rule">The trick winner <b>leads next</b>. Most tricks after 6 wins the match.</p>
+      <div class="panel-title" style="margin-top:4px">Trick log</div>
+      <div id="log"></div>
+      <div class="keys"><kbd>1</kbd>–<kbd>6</kbd> play a card · <kbd>Enter</kbd> start / rematch<br><kbd>H</kbd> help · <kbd>M</kbd> mute</div>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay" id="title-screen">
+  <div class="sheet">
+    <div class="kicker">A duel of motifs · 1 vs 1 trick-taking</div>
+    <h1>BATIK <span class="gold">TRICK</span> DUEL</h1>
+    <p class="tagline">Outwit Laras, the batik master, across six tricks. One motif is trump — and it changes every match.</p>
+    <div class="fan" id="title-fan"></div>
+    <div class="rules">
+      <div class="rule-card"><b>1 · Follow the motif</b>Answer the led suit if you hold it. Locked cards dim so you always know your legal plays.</div>
+      <div class="rule-card"><b>2 · Trump rules</b>The golden-tagged motif beats every other suit. Spend your trumps wisely — Laras counts them.</div>
+      <div class="rule-card"><b>3 · Win the cloth</b>Take the most of 6 tricks to win the match, then rematch under a new trump.</div>
+    </div>
+    <button class="big-btn" id="play-btn" type="button">▶&nbsp; Start the duel</button>
+    <div class="sub-note" id="title-trump-note"></div>
+  </div>
+</div>
+
+<div class="overlay" id="end-screen" hidden>
+  <div class="sheet" id="end-sheet">
+    <div class="kicker" id="end-kicker">Match over</div>
+    <h1 id="end-title">You win!</h1>
+    <div class="final-score" id="end-score">4 – 2</div>
+    <p class="tagline" id="end-line"></p>
+    <button class="big-btn" id="rematch-btn" type="button">↻&nbsp; Rematch — new trump</button>
+    <div class="sub-note" id="end-series"></div>
+  </div>
+</div>
+
+<div class="overlay" id="help-screen" hidden>
+  <div class="sheet">
+    <div class="kicker">How to play</div>
+    <h1 style="font-size:42px">Rules of the <span class="gold">duel</span></h1>
+    <div class="help-list">
+      <p>· The deck holds <b>30 cards</b>: Mega Mendung, Kawung and Parang, values <b>1–10</b>. You and Laras each draw <b>6</b>.</p>
+      <p>· One motif is <b>trump</b> for the whole match, marked with a gold tag. It rotates every rematch.</p>
+      <p>· The leader plays any card. The follower <b>must follow suit</b> if able; otherwise any card may be played, and a trump steals the trick.</p>
+      <p>· Highest trump wins the trick, else the highest card of the led suit. The winner leads the next trick.</p>
+      <p>· After <b>6 tricks</b> the higher score wins the match; 3–3 is a draw. Click a glowing card, or press <kbd>1</kbd>–<kbd>6</kbd>.</p>
+    </div>
+    <button class="big-btn" id="help-close" type="button">Back to the table</button>
+  </div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script>
+"use strict";
+/* Batik Trick Duel — original 1v1 trick-taking card game.
+   Three batik motifs are the suits; one is trump each match.
+   Pure static file: no network, no libraries, all art is inline SVG/CSS. */
+
+const SUITS = [
+  { id:"mendung", name:"Mega Mendung", short:"Mendung", color:"#2e6fb7" },
+  { id:"kawung",  name:"Kawung",       short:"Kawung",  color:"#c98a1b" },
+  { id:"parang",  name:"Parang",       short:"Parang",  color:"#b5442c" },
+];
+const HAND_SIZE = 6, MAX_VALUE = 10;
+const $ = (id) => document.getElementById(id);
+const suitOf = (card) => SUITS.find((s) => s.id === card.suit);
+
+/* ---------- seeded random ( ?seed= makes a match reproducible ) ---------- */
+const params = new URLSearchParams(location.search);
+let rngState = (parseInt(params.get("seed") || "", 10) || (Math.random() * 2 ** 31)) >>> 0;
+function rand() { // mulberry32
+  rngState = (rngState + 0x6D2B79F5) >>> 0;
+  let t = rngState;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function shuffled(deck) {
+  const d = deck.slice();
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+
+/* ---------- original motif artwork, one SVG per suit ---------- */
+function motifSVG(suitId, color) {
+  if (suitId === "mendung") { // mega mendung: stacked scalloped rain clouds
+    let clouds = "";
+    const rows = [[50, 30, 30], [36, 48, 24], [64, 48, 24], [50, 64, 27]];
+    rows.forEach(([cx, cy, r], i) => {
+      clouds += `<path d="M ${cx - r} ${cy + r * 0.55} a ${r} ${r * 0.78} 0 0 1 ${r * 2} 0 Z"
+        fill="${color}" opacity="${0.95 - i * 0.13}"/>`;
+      clouds += `<path d="M ${cx - r * 0.62} ${cy + r * 0.34} a ${r * 0.62} ${r * 0.5} 0 0 1 ${r * 1.24} 0"
+        fill="none" stroke="#f7ecd4" stroke-width="3" opacity="0.75"/>`;
+    });
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${clouds}</svg>`;
+  }
+  if (suitId === "kawung") { // four overlapping petals around a seed
+    let petals = "";
+    for (let k = 0; k < 4; k++) {
+      petals += `<ellipse cx="50" cy="31" rx="15" ry="21" fill="${color}" opacity="0.82" transform="rotate(${k * 90} 50 50)"/>`;
+    }
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${petals}<circle cx="50" cy="50" r="8" fill="#f7ecd4" stroke="${color}" stroke-width="3"/></svg>`;
+  }
+  // parang: diagonal flame-wave blades
+  let blades = "";
+  for (let k = 0; k < 3; k++) {
+    const x = 22 + k * 26;
+    blades += `<path d="M ${x} 84 C ${x - 12} 58, ${x + 16} 44, ${x + 4} 16 C ${x + 20} 40, ${x + 8} 62, ${x + 14} 84 Z" fill="${color}" opacity="${0.95 - k * 0.18}"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${blades}</svg>`;
+}
+
+/* ---------- game state ---------- */
+const G = {
+  screen: "title",          // title | playing | over
+  matchNo: 0, trump: "kawung",
+  you: [], ai: [],          // hands of {suit, value}
+  leader: "you",            // who leads the current trick
+  trick: { you: null, ai: null },
+  score: { you: 0, ai: 0 },
+  series: { you: 0, ai: 0, draws: 0 },
+  trickNo: 1, busy: false, lastWinner: null, log: [],
+  justPlayed: null,         // "you" | "ai" for the entry animation
+  dealtAt: 0,
+};
+
+function buildDeck() {
+  const deck = [];
+  for (const s of SUITS) for (let v = 1; v <= MAX_VALUE; v++) deck.push({ suit: s.id, value: v });
+  return deck;
+}
+const bySuitThenValue = (a, b) =>
+  SUITS.findIndex((s) => s.id === a.suit) - SUITS.findIndex((s) => s.id === b.suit) || b.value - a.value;
+
+function startMatch() {
+  G.matchNo += 1;
+  G.trump = SUITS[(G.matchNo - 1) % SUITS.length].id; // trump rotates every match
+  const deck = shuffled(buildDeck());
+  G.you = deck.slice(0, HAND_SIZE).sort(bySuitThenValue);
+  G.ai = deck.slice(HAND_SIZE, HAND_SIZE * 2);
+  G.score = { you: 0, ai: 0 };
+  G.trickNo = 1;
+  G.trick = { you: null, ai: null };
+  G.leader = G.matchNo % 2 === 1 ? "you" : "ai"; // first lead alternates
+  G.lastWinner = null; G.log = []; G.busy = false; G.justPlayed = null;
+  G.screen = "playing"; G.dealtAt = Date.now();
+  $("title-screen").hidden = true;
+  $("end-screen").hidden = true;
+  setBanner(`${suitOf({ suit: G.trump }).name} is trump`);
+  render();
+  announce(`Match ${G.matchNo}. ${suitOf({ suit: G.trump }).name} is trump.`);
+  if (G.leader === "ai") scheduleAiLead();
+}
+
+/* ---------- rules ---------- */
+function legalCards(hand, ledCard) {
+  if (!ledCard) return hand.slice();
+  const follow = hand.filter((c) => c.suit === ledCard.suit);
+  return follow.length ? follow : hand.slice();
+}
+function trickWinner(leadCard, followCard) {
+  // returns "leader" or "follower"
+  if (followCard.suit === G.trump && leadCard.suit !== G.trump) return "follower";
+  if (followCard.suit === leadCard.suit && followCard.value > leadCard.value) return "follower";
+  return "leader";
+}
+const cardName = (c) => `${suitOf(c).short} ${c.value}`;
+
+/* ---------- Laras, the AI ----------
+   Follows with the cheapest winning card; if she cannot win she sheds her
+   lowest non-trump. Leading, she probes with a strong non-trump and keeps
+   trumps for stealing tricks, unless only trumps remain. */
+function aiChoose() {
+  const led = G.trick.you;
+  const legal = legalCards(G.ai, led);
+  if (led) {
+    const winners = legal.filter((c) => trickWinner(led, c) === "follower")
+      .sort((a, b) => (a.suit === G.trump) - (b.suit === G.trump) || a.value - b.value);
+    if (winners.length) return winners[0];
+    const shed = legal.slice().sort((a, b) =>
+      (a.suit === G.trump) - (b.suit === G.trump) || a.value - b.value);
+    return shed[0];
+  }
+  const nonTrump = G.ai.filter((c) => c.suit !== G.trump).sort((a, b) => b.value - a.value);
+  if (nonTrump.length) {
+    // lead the strongest card of her longest non-trump suit
+    const counts = {};
+    for (const c of nonTrump) counts[c.suit] = (counts[c.suit] || 0) + 1;
+    return nonTrump.sort((a, b) => counts[b.suit] - counts[a.suit] || b.value - a.value)[0];
+  }
+  return G.ai.slice().sort((a, b) => b.value - a.value)[0];
+}
+
+/* ---------- flow ---------- */
+function playYou(index) {
+  if (G.screen !== "playing" || G.busy || G.trick.you) return;
+  if (G.leader === "ai" && !G.trick.ai) return; // still waiting for her lead
+  const card = G.you[index];
+  if (!card || !legalCards(G.you, G.trick.ai).includes(card)) { buzz(); return; }
+  G.you.splice(index, 1);
+  G.trick.you = card; G.justPlayed = "you";
+  blip(520);
+  render();
+  if (G.trick.ai) resolveTrick();
+  else { G.busy = true; setTimeout(aiFollow, 700); }
+}
+function aiFollow() {
+  const card = aiChoose();
+  G.ai.splice(G.ai.indexOf(card), 1);
+  G.trick.ai = card; G.justPlayed = "ai"; G.busy = false;
+  blip(392);
+  render();
+  resolveTrick();
+}
+function scheduleAiLead() {
+  G.busy = true;
+  setTimeout(() => {
+    if (G.screen !== "playing") return;
+    const card = aiChoose();
+    G.ai.splice(G.ai.indexOf(card), 1);
+    G.trick.ai = card; G.justPlayed = "ai"; G.busy = false;
+    blip(392);
+    render();
+  }, 800);
+}
+function resolveTrick() {
+  G.busy = true;
+  const leadCard = G.leader === "you" ? G.trick.you : G.trick.ai;
+  const followCard = G.leader === "you" ? G.trick.ai : G.trick.you;
+  const winnerSide = trickWinner(leadCard, followCard);
+  const winner = winnerSide === "leader" ? G.leader : (G.leader === "you" ? "ai" : "you");
+  G.lastWinner = winner;
+  setTimeout(() => {
+    G.score[winner] += 1;
+    const trumped = followCard.suit === G.trump && leadCard.suit !== G.trump;
+    G.log.unshift({
+      cls: winner === "you" ? "win" : "lose",
+      text: `Trick ${G.trickNo}: ${winner === "you" ? "You take it" : "Laras takes it"} — ${cardName(G.trick.you)} vs ${cardName(G.trick.ai)}${trumped ? " (trump!)" : ""}`,
+    });
+    setBanner(winner === "you" ? "✦ You take the trick" : "Laras takes the trick");
+    winner === "you" ? chime() : lowTone();
+    announce(`${winner === "you" ? "You win" : "Laras wins"} trick ${G.trickNo}. Score ${G.score.you} to ${G.score.ai}.`);
+    render();
+    setTimeout(() => {
+      G.trick = { you: null, ai: null };
+      G.justPlayed = null; G.lastWinner = null; G.busy = false;
+      if (G.trickNo >= HAND_SIZE) return endMatch();
+      G.trickNo += 1;
+      G.leader = winner;
+      setBanner("");
+      render();
+      if (G.leader === "ai") scheduleAiLead();
+    }, 1250);
+  }, 650);
+}
+function endMatch() {
+  G.screen = "over";
+  const { you, ai } = G.score;
+  let title, line;
+  if (you > ai) { title = "You win the cloth!"; line = "Laras bows over the loom. The motif is yours — this time."; G.series.you += 1; }
+  else if (ai > you) { title = "Laras wins"; line = "The master keeps her cloth. Study her trumps and challenge her again."; G.series.ai += 1; }
+  else { title = "A perfect draw"; line = "Three tricks each — the pattern balances. One more match to break it?"; G.series.draws += 1; }
+  $("end-kicker").textContent = `Match ${G.matchNo} · ${suitOf({ suit: G.trump }).name} was trump`;
+  $("end-title").textContent = title;
+  $("end-score").textContent = `${you} – ${ai}`;
+  $("end-line").textContent = line;
+  $("end-series").textContent =
+    `Series — You ${G.series.you} · Laras ${G.series.ai} · Draws ${G.series.draws}. Next trump: ${SUITS[G.matchNo % SUITS.length].name}.`;
+  $("end-screen").hidden = false;
+  if (you > ai) { fanfare(); petals(); }
+  render();
+  announce(`${title} Final score ${you} to ${ai}.`);
+}
+
+/* ---------- sound: tiny WebAudio synth, no audio files ---------- */
+let audioCtx = null, soundOn = true;
+function tone(freq, at, dur, type = "sine", gain = 0.12) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + at;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur);
+  } catch (e) { /* audio is decoration only */ }
+}
+const blip = (f) => tone(f, 0, 0.12, "triangle", 0.08);
+const buzz = () => tone(140, 0, 0.16, "square", 0.05);
+const chime = () => { tone(659, 0, 0.22); tone(880, 0.09, 0.3); };
+const lowTone = () => tone(262, 0, 0.3, "triangle", 0.09);
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.42, "triangle", 0.13));
+function petals() {
+  const sheet = $("end-sheet");
+  sheet.querySelectorAll(".petal").forEach((p) => p.remove());
+  const colors = ["#d9a441", "#2e6fb7", "#b5442c", "#f0c877"];
+  for (let i = 0; i < 42; i++) {
+    const p = document.createElement("span");
+    p.className = "petal";
+    p.style.left = `${rand() * 96}%`;
+    p.style.top = "-24px";
+    p.style.background = colors[i % colors.length];
+    p.style.animation = `fall ${2.4 + rand() * 1.8}s ease-in ${-rand() * 2.2}s both`;
+    sheet.appendChild(p);
+  }
+}
+</script>
+<script>
+"use strict";
+/* ---------- rendering ---------- */
+function cardHTML(card, extraClass = "") {
+  const s = suitOf(card);
+  const isTrump = card.suit === G.trump;
+  return `<div class="card ${isTrump ? "trump" : ""} ${extraClass}" role="img"
+      aria-label="${s.name} ${card.value}${isTrump ? ", trump" : ""}">
+    ${isTrump ? '<span class="trump-tag">TRUMP</span>' : ""}
+    <div class="corner" style="color:${s.color}"><div class="v">${card.value}</div><div class="s">${s.short}</div></div>
+    <div class="motif">${motifSVG(card.suit, s.color)}</div>
+    <div class="band" style="color:${s.color}">${s.short}</div>
+    <div class="corner br" style="color:${s.color}"><div class="v">${card.value}</div><div class="s">${s.short}</div></div>
+  </div>`;
+}
+function fanTilt(i, n) {
+  const mid = (n - 1) / 2;
+  return `--tilt:${(i - mid) * 3.2}deg; --lift:${Math.abs(i - mid) * 5}px;`;
+}
+function setBanner(text) {
+  const b = $("banner");
+  b.textContent = text;
+  b.classList.remove("banner-pop");
+  if (text) { void b.offsetWidth; b.classList.add("banner-pop"); }
+}
+function announce(text) { $("status").textContent = text; }
+
+function render() {
+  const trumpSuit = suitOf({ suit: G.trump });
+  $("trump-chip").innerHTML =
+    `<span class="dot" style="background:${trumpSuit.color}"></span> Trump: <b>${trumpSuit.name}</b>`;
+  $("trick-chip").textContent = `Trick ${Math.min(G.trickNo, HAND_SIZE)} of ${HAND_SIZE}`;
+  $("series-chip").textContent =
+    `Series · You ${G.series.you} — ${G.series.ai} Laras${G.series.draws ? ` · ${G.series.draws} draw${G.series.draws > 1 ? "s" : ""}` : ""}`;
+  $("score-you").textContent = G.score.you;
+  $("score-ai").textContent = G.score.ai;
+  $("pips-you").innerHTML = Array.from({ length: HAND_SIZE },
+    (_, i) => `<span class="pip ${i < G.score.you ? "on" : ""}"></span>`).join("");
+  $("pips-ai").innerHTML = Array.from({ length: HAND_SIZE },
+    (_, i) => `<span class="pip ${i < G.score.ai ? "on" : ""}"></span>`).join("");
+  $("trump-panel").innerHTML =
+    `<div class="motif">${motifSVG(G.trump, trumpSuit.color)}</div>
+     <div><div class="tname">${trumpSuit.name}</div><div class="tsub">beats every other motif</div></div>`;
+
+  // Laras: face-down batik backs
+  $("ai-count").textContent = `${G.ai.length} card${G.ai.length === 1 ? "" : "s"}`;
+  $("ai-hand").innerHTML = G.ai.map((_, i) =>
+    `<div class="card back" style="${fanTilt(i, G.ai.length)}" aria-hidden="true"></div>`).join("");
+
+  // centre trick slots
+  const slotYou = $("slot-you"), slotAi = $("slot-ai");
+  slotYou.className = "slot" + (G.lastWinner === "you" ? " won" : "");
+  slotAi.className = "slot" + (G.lastWinner === "ai" ? " won" : "");
+  slotYou.innerHTML = G.trick.you
+    ? cardHTML(G.trick.you, G.justPlayed === "you" ? "played-you" : "") : "You";
+  slotAi.innerHTML = G.trick.ai
+    ? cardHTML(G.trick.ai, G.justPlayed === "ai" ? "played-ai" : "") : "Laras";
+
+  // your hand: legal cards glow, locked cards dim
+  const yourTurn = G.screen === "playing" && !G.busy && !G.trick.you &&
+    (G.leader === "you" || G.trick.ai);
+  const legal = yourTurn ? legalCards(G.you, G.trick.ai) : [];
+  const fresh = Date.now() - G.dealtAt < 900;
+  $("player-hand").innerHTML = G.you.map((card, i) => {
+    const isLegal = legal.includes(card);
+    const cls = yourTurn ? (isLegal ? "legal" : "illegal") : "";
+    const s = suitOf(card), isTrump = card.suit === G.trump;
+    return `<div class="card ${isTrump ? "trump" : ""} ${cls} ${fresh ? "dealt" : ""}"
+        style="${fanTilt(i, G.you.length)}; animation-delay:${fresh ? i * 70 : 0}ms"
+        ${isLegal ? `tabindex="0" role="button" data-play="${i}"` : ""}
+        aria-label="${s.name} ${card.value}${isTrump ? ", trump" : ""}${yourTurn && !isLegal ? ", locked: follow suit" : ""}">
+      ${isLegal ? `<span class="key-hint">${i + 1}</span>` : ""}
+      ${isTrump ? '<span class="trump-tag">TRUMP</span>' : ""}
+      <div class="corner" style="color:${s.color}"><div class="v">${card.value}</div><div class="s">${s.short}</div></div>
+      <div class="motif">${motifSVG(card.suit, s.color)}</div>
+      <div class="band" style="color:${s.color}">${s.short}</div>
+      <div class="corner br" style="color:${s.color}"><div class="v">${card.value}</div><div class="s">${s.short}</div></div>
+    </div>`;
+  }).join("");
+  $("player-hand").querySelectorAll("[data-play]").forEach((el) => {
+    el.addEventListener("click", () => playYou(Number(el.dataset.play)));
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playYou(Number(el.dataset.play)); }
+    });
+  });
+
+  // turn labels + prompt: always say whose move it is and what is legal
+  const aiTurn = G.screen === "playing" && !yourTurn && !G.trick.ai;
+  $("you-label").classList.toggle("active", yourTurn);
+  $("ai-label").classList.toggle("active", aiTurn || (!!G.trick.ai && !G.trick.you));
+  let prompt = "";
+  if (G.screen === "playing") {
+    if (G.trick.you && G.trick.ai) prompt = "…";
+    else if (yourTurn && G.trick.ai) {
+      const led = G.trick.ai;
+      const mustFollow = G.you.some((c) => c.suit === led.suit);
+      prompt = mustFollow
+        ? `Laras led <b>${cardName(led)}</b> — follow <b>${suitOf(led).name}</b>: play a glowing card.`
+        : `Laras led <b>${cardName(led)}</b> — no ${suitOf(led).short} in hand: <b>trump it</b> or shed a low card.`;
+    } else if (yourTurn) prompt = `Your lead — open with any card. <b>${trumpSuit.short}</b> is trump.`;
+    else if (G.trick.you) prompt = "Laras is choosing her answer…";
+    else prompt = "Laras leads this trick…";
+  }
+  $("prompt").innerHTML = prompt;
+
+  $("log").innerHTML = G.log.slice(0, 5)
+    .map((e) => `<div class="entry ${e.cls}">${e.text}</div>`).join("") ||
+    '<div class="entry">No tricks played yet.</div>';
+}
+
+/* ---------- title fan: the three motif 10s ---------- */
+function renderTitle() {
+  G.trump = SUITS[G.matchNo % SUITS.length].id;
+  const fanOrder = [SUITS[2], SUITS[0], SUITS[1]]; // match-1 trump sits centre, tag visible
+  $("title-fan").innerHTML = fanOrder.map((s, i) => {
+    const html = cardHTML({ suit: s.id, value: 10 });
+    return html.replace('class="card', `style="${fanTilt(i, 3)}" class="card`);
+  }).join("");
+  $("title-trump-note").textContent =
+    `Match 1 trump: ${suitOf({ suit: G.trump }).name} · 6 cards each · about two minutes a match`;
+}
+
+/* ---------- staged states for screenshots (?shot=title|play|win|loss) ---------- */
+function stageShot(kind) {
+  if (kind === "title") { renderTitle(); render(); return; }
+  G.screen = "playing"; G.matchNo = 2; G.trump = "kawung";
+  $("title-screen").hidden = true;
+  if (kind === "play") {
+    G.score = { you: 1, ai: 1 }; G.trickNo = 3; G.leader = "ai";
+    G.ai = [{ suit: "mendung", value: 8 }, { suit: "kawung", value: 4 }, { suit: "parang", value: 2 }];
+    G.trick = { you: null, ai: { suit: "parang", value: 7 } };
+    G.you = [
+      { suit: "mendung", value: 10 }, { suit: "kawung", value: 6 },
+      { suit: "parang", value: 9 }, { suit: "parang", value: 2 },
+    ];
+    G.log = [
+      { cls: "win", text: "Trick 2: You take it — Kawung 8 vs Mendung 10 (trump!)" },
+      { cls: "lose", text: "Trick 1: Laras takes it — Parang 5 vs Parang 8" },
+    ];
+    setBanner("");
+    render();
+  } else if (kind === "win" || kind === "loss") {
+    const win = kind === "win";
+    G.score = win ? { you: 4, ai: 2 } : { you: 2, ai: 4 };
+    G.trickNo = 6; G.you = []; G.ai = [];
+    G.trick = { you: null, ai: null };
+    G.log = [{ cls: win ? "win" : "lose",
+      text: `Trick 6: ${win ? "You take it" : "Laras takes it"} — Kawung 10 vs Parang 9 (trump!)` }];
+    render();
+    endMatch();
+  }
+}
+
+/* ---------- input ---------- */
+$("play-btn").addEventListener("click", startMatch);
+$("rematch-btn").addEventListener("click", startMatch);
+$("help-btn").addEventListener("click", () => { $("help-screen").hidden = false; });
+$("help-close").addEventListener("click", () => { $("help-screen").hidden = true; });
+$("sound-btn").addEventListener("click", toggleSound);
+function toggleSound() {
+  soundOn = !soundOn;
+  $("sound-btn").textContent = `Sound: ${soundOn ? "on" : "off"}`;
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && G.screen === "title") startMatch();
+  else if (e.key === "Enter" && G.screen === "over" && $("help-screen").hidden) startMatch();
+  else if (e.key.toLowerCase() === "h") $("help-screen").hidden = !$("help-screen").hidden;
+  else if (e.key.toLowerCase() === "m") toggleSound();
+  else if (/^[1-6]$/.test(e.key)) playYou(Number(e.key) - 1);
+});
+
+/* ---------- boot ---------- */
+const shot = params.get("shot");
+if (shot) stageShot(shot);
+else { renderTitle(); render(); }
+</script>
+</body>
+</html>
