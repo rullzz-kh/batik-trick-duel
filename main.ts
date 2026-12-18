@@ -1,4 +1,4 @@
-// Batik Trick Duel — make.fun entrypoint (Node 22, standard library only).
+// 21 Rainbow Duel — make.fun entrypoint (Node 22, standard library only).
 //
 // The game itself is the static site under game/ (one self-contained
 // index.html: inline CSS, inline SVG motif art, a WebAudio synth, and the
@@ -39,9 +39,9 @@ if (existsSync(join(here, "screenshots"))) {
 
 try {
   writeFileSync(join(out, "dossier.json"), buildDossier(out, caps));
-  console.log("Batik Trick Duel: game/, screenshots/ and dossier.json written to", out);
+  console.log("21 Rainbow Duel: game/, screenshots/ and dossier.json written to", out);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
-  console.error(`Batik Trick Duel: dossier refused — ${err.message}`);
+  console.error(`21 Rainbow Duel: dossier refused — ${err.message}`);
   process.exitCode = 1;
 }

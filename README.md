@@ -1,20 +1,15 @@
-# batik-trick-duel
+# 21-rainbow-duel
 
 [![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 [![rank](https://make.fun/badge/best-card-game-20261218-0000/rullzz-kh/batik-trick-duel/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 [![reward](https://make.fun/badge/best-card-game-20261218-0000/rullzz-kh/batik-trick-duel/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
-**Batik Trick Duel** — a 1-vs-1 trick-taking card game against Laras, the batik
-master. Three original batik motifs are the suits (Mega Mendung, Kawung,
-Parang; values 1–10), one motif is trump each match and rotates every rematch.
-Follow suit if you can, steal tricks with trump, take the most of six tricks to
-win the cloth. Legal cards glow, locked cards dim, and the score, trump, trick
-history, log and whose turn it is are always on screen.
+**21 Rainbow Duel** — a bright blackjack duel against the Robo-Dealer. Hit, stand, double, bet chips, chase a Rainbow 21 for 1.5x, and pick your dealer: Friendly, Classic, or Ruthless. First to 5 rounds wins.
 
 Everything is original and self-contained: `game/index.html` is one static file
 with inline CSS, inline SVG motif art and a WebAudio synth — no libraries, no
 network requests, plays offline in a desktop browser with mouse or keyboard
-(`1`–`6` to play a card, `Enter` to start/rematch, `H` help, `M` mute).
+(`H` hit, `S` stand, `D` double, `Enter` start/rematch).
 Add `?seed=42` for a reproducible match.
 
 ## Run it
