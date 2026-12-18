@@ -1,747 +1,372 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Batik Trick Duel</title>
+<title>21 Rainbow Duel</title>
 <style>
-  :root{
-    --ink:#2a1a0c; --cream:#f7ecd4; --cream2:#efe0c2; --gold:#d9a441; --gold2:#f0c877;
-    --mendung:#2e6fb7; --kawung:#c98a1b; --parang:#b5442c;
-    --panel:rgba(24,14,6,.82); --line:rgba(217,164,65,.45);
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html,body{height:100%;}
-  body{
-    font-family:"Segoe UI",system-ui,-apple-system,sans-serif; color:var(--cream);
-    background:radial-gradient(1100px 520px at 50% 38%, #3d2712 0%, #241608 52%, #120a04 100%);
-    overflow:hidden; user-select:none; -webkit-user-select:none;
-  }
-  body::before{ /* woven batik backdrop, pure CSS */
-    content:""; position:fixed; inset:0; pointer-events:none; opacity:.16;
-    background:
-      radial-gradient(circle at 12px 12px, transparent 7px, rgba(217,164,65,.55) 7.5px, transparent 8.5px),
-      radial-gradient(circle at 36px 36px, transparent 7px, rgba(217,164,65,.35) 7.5px, transparent 8.5px);
-    background-size:48px 48px;
-  }
-  #app{position:relative; height:100%; display:flex; flex-direction:column;}
-  header{
-    display:flex; align-items:center; gap:14px; padding:7px 16px;
-    background:linear-gradient(180deg, rgba(10,6,2,.92), rgba(10,6,2,.55));
-    border-bottom:1px solid var(--line); z-index:5;
-  }
-  .brand{font-family:Georgia,"Times New Roman",serif; font-size:19px; letter-spacing:.14em; color:var(--gold2); white-space:nowrap;}
-  .brand b{color:var(--cream); font-weight:700;}
-  .chip{
-    display:inline-flex; align-items:center; gap:7px; padding:4px 12px; border:1px solid var(--line);
-    border-radius:999px; background:rgba(0,0,0,.35); font-size:13px; white-space:nowrap;
-  }
-  .chip .dot{width:11px; height:11px; border-radius:50%; box-shadow:0 0 0 2px rgba(255,255,255,.18) inset;}
-  .spacer{flex:1;}
-  .hbtn{
-    background:rgba(0,0,0,.35); color:var(--cream); border:1px solid var(--line); border-radius:999px;
-    padding:5px 13px; font-size:13px; cursor:pointer; font-family:inherit;
-  }
-  .hbtn:hover{border-color:var(--gold); color:var(--gold2);}
-  main{flex:1; display:flex; min-height:0;}
-  aside{
-    width:208px; flex:0 0 208px; padding:14px 14px 10px; display:flex; flex-direction:column; gap:11px;
-    background:var(--panel);
-  }
-  aside.left{border-right:1px solid var(--line);}
-  aside.right{border-left:1px solid var(--line);}
-  .panel-title{font-size:11px; letter-spacing:.22em; color:var(--gold); text-transform:uppercase;}
-  .score-row{display:flex; align-items:center; justify-content:space-between; gap:8px;}
-  .who{font-size:15px; font-weight:600;}
-  .who small{display:block; font-size:11px; font-weight:400; color:#cbb489;}
-  .pips{display:flex; gap:4px;}
-  .pip{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--gold); background:transparent;}
-  .pip.on{background:var(--gold); box-shadow:0 0 7px rgba(217,164,65,.8);}
-  .big-score{font-family:Georgia,serif; font-size:34px; color:var(--gold2); line-height:1;}
-  .trump-card{
-    border:1px solid var(--line); border-radius:12px; padding:9px 11px; background:rgba(0,0,0,.32);
-    display:flex; align-items:center; gap:10px;
-  }
-  .trump-card .motif{width:38px; height:38px; flex:0 0 38px;}
-  .trump-card .tname{font-family:Georgia,serif; font-size:16px; color:var(--cream);}
-  .trump-card .tsub{font-size:11px; color:#d8c49a;}
-  .rule{font-size:12.5px; line-height:1.5; color:#e8d9b8;}
-  .rule b{color:var(--gold2);}
-  #history{display:flex; gap:5px;}
-  .hist{
-    width:24px; height:24px; border-radius:7px; border:1.5px dashed rgba(217,164,65,.45);
-    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#8a744e;
-  }
-  .hist.you{background:var(--gold); border-style:solid; color:#2a1a0c;}
-  .hist.ai{background:var(--parang); border-style:solid; color:#ffe9df;}
-  #log{display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:#e8d9b8; overflow:hidden;}
-  #log .entry{border-left:3px solid var(--line); padding:2px 0 2px 8px; line-height:1.35;}
-  #log .entry.win{border-color:var(--gold);}
-  #log .entry.lose{border-color:var(--parang);}
-  .keys{margin-top:auto; font-size:11.5px; color:#bfa77e; line-height:1.6;}
-  kbd{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); border-bottom-width:2px;
-      border-radius:4px; padding:0 5px; font-family:inherit; font-size:11px;}
-  #table{flex:1; position:relative; display:flex; flex-direction:column; align-items:center; min-width:0;
-    padding:4px 10px 6px;}
-  .hand-label{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:#d8c49a; display:flex; gap:8px; align-items:center;}
-  .hand-label .turn-dot{width:8px;height:8px;border-radius:50%;background:#5a4630;}
-  .hand-label.active{color:var(--gold2);}
-  .hand-label.active .turn-dot{background:var(--gold); box-shadow:0 0 8px var(--gold);}
-  .hand{display:flex; justify-content:center; align-items:flex-end;}
-  #ai-hand{height:80px; align-items:flex-start; padding-top:2px;}
-  #player-hand{height:116px; align-items:flex-end; padding-bottom:2px;}
-  .card{
-    position:relative; border-radius:10px; background:linear-gradient(160deg,#fdf6e3,var(--cream2));
-    color:var(--ink); box-shadow:0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(120,84,30,.35);
-    flex:0 0 auto;
-  }
-  .card .corner{position:absolute; top:5px; left:7px; text-align:center; line-height:1; font-weight:800;}
-  .card .corner .v{font-size:19px; font-family:Georgia,serif;}
-  .card .corner .s{font-size:8.5px; letter-spacing:.08em; text-transform:uppercase; margin-top:2px;}
-  .card .corner.br{top:auto; left:auto; bottom:5px; right:7px; transform:rotate(180deg);}
-  .card .corner.br .s{display:none;}
-  .card .motif{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;}
-  .card .motif svg{width:62%; height:62%;}
-  .card .band{position:absolute; left:0; right:0; bottom:27px; text-align:center; font-size:9.5px;
-    letter-spacing:.16em; text-transform:uppercase; font-weight:700;}
-  .card.trump{box-shadow:0 6px 16px rgba(0,0,0,.55), inset 0 0 0 2px var(--gold), 0 0 14px rgba(217,164,65,.45);}
-  .card .trump-tag{position:absolute; top:-9px; right:4px; background:var(--gold); color:#2a1a0c;
-    font-size:9px; font-weight:800; letter-spacing:.1em; padding:2px 7px; border-radius:999px;
-    box-shadow:0 2px 6px rgba(0,0,0,.5); z-index:2;}
-  .back{
-    background:
-      radial-gradient(circle at 50% 42%, rgba(240,200,119,.9) 0 9px, transparent 10px),
-      repeating-radial-gradient(circle at 50% 42%, rgba(217,164,65,.5) 0 2px, transparent 2px 11px),
-      linear-gradient(160deg,#4a2c10,#2a1808);
-    border:2px solid rgba(217,164,65,.75);
-  }
-  .back::after{content:"BATIK"; position:absolute; left:0; right:0; bottom:9px; text-align:center;
-    font-size:9px; letter-spacing:.34em; color:var(--gold2); font-weight:700;}
-  #ai-hand .card{width:54px; height:76px; margin:0 -5px; transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));}
-  #player-hand .card{width:82px; height:112px; margin:0 -1px; transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));
-    transition:transform .16s ease, filter .16s ease;}
-  #player-hand .card.legal{cursor:pointer;}
-  #player-hand .card.legal:hover,#player-hand .card.legal:focus-visible{
-    transform:rotate(0deg) translateY(-20px) scale(1.05); z-index:4; outline:none;
-    box-shadow:0 14px 26px rgba(0,0,0,.6), inset 0 0 0 2px var(--gold), 0 0 18px rgba(217,164,65,.65);}
-  #player-hand .card.illegal{filter:grayscale(.55) brightness(.62);}
-  #player-hand .card .key-hint{position:absolute; top:-11px; left:-9px; width:19px; height:19px; border-radius:50%;
-    background:#1c1106; color:var(--gold2); border:1px solid var(--gold); font-size:11px; font-weight:700;
-    display:flex; align-items:center; justify-content:center; z-index:2;}
-  #center{flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:0;}
-  #trick{display:flex; align-items:center; gap:54px; height:108px; padding:6px 46px; border-radius:50%;
-    background:radial-gradient(closest-side, rgba(217,164,65,.13), rgba(217,164,65,.03) 72%, transparent);
-    box-shadow:inset 0 0 0 1.5px rgba(217,164,65,.28), inset 0 0 0 9px rgba(0,0,0,.14);}
-  .slot{width:80px; height:112px; border:2px dashed rgba(217,164,65,.4); border-radius:12px;
-    display:flex; align-items:center; justify-content:center; color:rgba(240,200,119,.65);
-    font-size:11px; letter-spacing:.14em; text-transform:uppercase; text-align:center; position:relative;}
-  .slot .card{width:80px; height:112px; position:absolute; inset:-2px;}
-  .slot.won{border-color:var(--gold); box-shadow:0 0 22px rgba(217,164,65,.55);}
-  .vs{font-family:Georgia,serif; font-style:italic; color:var(--gold); font-size:17px;}
-  #banner{min-height:26px; font-family:Georgia,serif; font-size:20px; color:var(--gold2); text-align:center;
-    text-shadow:0 2px 10px rgba(0,0,0,.7);}
-  #prompt{font-size:14.5px; color:var(--cream); text-align:center; min-height:20px;}
-  #prompt b{color:var(--gold2);}
-  @keyframes deal-in{from{transform:translateY(46px) rotate(4deg); opacity:0;} to{opacity:1;}}
-  @keyframes play-in{from{transform:translateY(70px) scale(.8); opacity:0;} to{transform:none; opacity:1;}}
-  @keyframes play-in-ai{from{transform:translateY(-70px) scale(.8); opacity:0;} to{transform:none; opacity:1;}}
-  @keyframes banner-pop{0%{transform:scale(.8); opacity:0;} 60%{transform:scale(1.07);} 100%{transform:scale(1); opacity:1;}}
-  .dealt{animation:deal-in .45s ease both;}
-  .played-you{animation:play-in .38s ease both;}
-  .played-ai{animation:play-in-ai .38s ease both;}
-  .banner-pop{animation:banner-pop .4s ease both;}
-  .overlay{position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
-    background:radial-gradient(900px 500px at 50% 42%, rgba(48,30,14,.97), rgba(8,5,2,.99));}
-  .overlay[hidden]{display:none;}
-  .sheet{text-align:center; max-width:860px; padding:10px 30px; position:relative;}
-  .kicker{letter-spacing:.34em; font-size:12px; color:var(--gold); text-transform:uppercase;}
-  h1{font-family:Georgia,"Times New Roman",serif; font-size:52px; line-height:1.02; color:var(--cream);
-     text-shadow:0 4px 24px rgba(0,0,0,.8); margin:6px 0 2px;}
-  h1 .gold{color:var(--gold2);}
-  .tagline{font-size:15.5px; color:#e8d9b8; margin-bottom:4px;}
-  .fan{display:flex; justify-content:center; height:112px; align-items:flex-end; margin:0 0 6px;}
-  .fan .card{width:84px; height:112px; margin:0 -13px; transform:rotate(var(--tilt)) translateY(var(--lift));}
-  .rules{display:flex; gap:12px; justify-content:center; margin:6px 0 12px;}
-  .rule-card{width:238px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,.38);
-    padding:10px 13px; font-size:13px; line-height:1.45; color:#e8d9b8; text-align:left;}
-  .rule-card b{color:var(--gold2); display:block; font-size:13.5px; margin-bottom:2px;}
-  .big-btn{
-    font-family:Georgia,serif; font-size:21px; letter-spacing:.06em; cursor:pointer;
-    color:#2a1a0c; background:linear-gradient(180deg,var(--gold2),var(--gold));
-    border:none; border-radius:999px; padding:13px 46px; box-shadow:0 8px 24px rgba(0,0,0,.55);
-  }
-  .big-btn:hover{filter:brightness(1.08);}
-  .sub-note{margin-top:10px; font-size:12.5px; color:#bfa77e;}
-  .final-score{font-family:Georgia,serif; font-size:76px; color:var(--gold2); line-height:1; margin:4px 0;}
-  .petal{position:absolute; width:8px; height:12px; border-radius:60% 0 60% 0; opacity:.75; pointer-events:none;}
-  @keyframes fall{from{transform:translateY(-30px) rotate(0deg);} to{transform:translateY(430px) rotate(340deg);}}
-  .help-list{text-align:left; font-size:15px; line-height:1.65; color:#e8d9b8; max-width:560px; margin:10px auto 18px;}
-  .help-list b{color:var(--gold2);}
-  #status{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
-  @media (max-width:900px){ aside{display:none;} h1{font-size:44px;} .rules{flex-direction:column; align-items:center;} }
-</style>
-</head>
-<body>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:#14213d;overflow:hidden;
+ background:linear-gradient(135deg,#4cc9f0 0%,#4361ee 45%,#7209b7 100%);height:100vh}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:6px 14px;background:rgba(255,255,255,.94);flex:0 0 auto}
+.brand{font-size:23px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+.brand span{color:#f72585}
+.chip{background:#14213d;color:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px;white-space:nowrap}
+.chip b{color:#ffd60a;font-size:18px}
+.chip .pips{color:#4cc9f0;letter-spacing:2px;font-size:12px}
+.spacer{flex:1}
+.iconbtn{padding:6px 14px;font-size:15px;background:#e9f5ff;color:#14213d;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+main{flex:1;display:grid;grid-template-columns:232px 1fr 232px;gap:10px;padding:8px 10px 8px;min-height:0}
+.panel{background:rgba(255,255,255,.93);border-radius:16px;padding:10px 12px;overflow:hidden}
+.panel h3{font-size:13px;letter-spacing:.14em;color:#7209b7;margin-bottom:7px}
+.panel p,.panel li{font-size:13px;line-height:1.3;font-weight:600}
+.panel ul{margin-left:16px}
+.diff{display:block;width:100%;text-align:left;padding:6px 11px;margin-bottom:6px;font-size:15px;
+ background:#e9f5ff;color:#14213d;box-shadow:none;border:3px solid transparent;border-radius:12px}
+.diff small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.diff.on{background:#ffd60a;border-color:#14213d}
+.bets{display:flex;gap:6px;margin:4px 0 8px}
+.bet{flex:1;padding:8px 0;font-size:16px;background:#e9f5ff;color:#14213d;box-shadow:none;border:3px solid transparent;border-radius:12px}
+.bet.on{background:#06d6a0;border-color:#14213d;color:#063b2c}
+.stat{display:flex;justify-content:space-between;font-size:14.5px;font-weight:800;padding:3px 0;border-bottom:1px dashed #c9d6ea}
+.stat b{color:#7209b7}
+#log{margin-top:6px;font-size:13px;font-weight:700;line-height:1.5}
+#log .w{color:#04805f}#log .l{color:#d90429}#log .p{color:#666}
+#table{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0}
+.who{font-size:16px;font-weight:900;letter-spacing:.13em;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35);text-align:center}
+.who .total{background:#ffd60a;color:#14213d;border-radius:999px;padding:1px 14px;margin-left:7px;font-size:18px;text-shadow:none}
+.who .soft{background:#f72585;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;margin-left:5px}
+.hand{display:flex;gap:9px;min-height:106px;align-items:center;justify-content:center}
+.card{width:76px;height:104px;background:#fff;border-radius:13px;position:relative;
+ box-shadow:0 9px 20px rgba(0,0,0,.35);border:3px solid #14213d;flex:0 0 auto}
+.card .v{position:absolute;top:5px;left:9px;font-size:28px;font-weight:900;line-height:1}
+.card .s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px}
+.card .b{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:11px;font-weight:900;letter-spacing:.06em}
+.back{background:repeating-linear-gradient(45deg,#f72585 0 14px,#ffd60a 14px 28px,#4cc9f0 28px 42px)}
+@keyframes deal{0%{transform:translateY(-46px) rotate(-7deg);opacity:0}100%{transform:none;opacity:1}}
+.deal{animation:deal .42s ease both}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.flip{animation:flip .4s ease both}
+#banner{min-height:36px;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.45);text-align:center;line-height:1.15}
+#actions{display:flex;gap:13px}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:999px;font-weight:900;
+ padding:12px 38px;font-size:21px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+#hit{background:#ffd60a;color:#14213d}
+#stand{background:#06d6a0;color:#063b2c}
+#double{background:#f72585;color:#fff;padding:12px 26px}
+button:disabled{opacity:.4;cursor:default}
+button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+#tip{color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.45);text-align:center}
+#history{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:26px}
+.hchip{background:rgba(20,33,61,.88);color:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:800}
+.hchip.w{background:#04805f}.hchip.l{background:#d90429}.hchip.p{background:#5a6b84}
+.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(135deg,#4cc9f0,#7209b7)}
+.overlay[hidden]{display:none}
+.sheet{text-align:center;color:#fff;max-width:1020px;padding:6px 26px;position:relative}
+h1{font-size:58px;font-weight:900;line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+h1 .y{color:#ffd60a} h1 .p{color:#ff8fab}
+.tag{font-size:18px;font-weight:700;margin:6px 0 10px}
+.rules{display:flex;gap:11px;justify-content:center;margin-bottom:12px}
+.rule{background:#fff;color:#14213d;border-radius:15px;padding:10px 14px;width:255px;font-size:14.5px;text-align:left;line-height:1.35}
+.rule b{display:block;font-size:16px;margin-bottom:2px}
+.big{background:#ffd60a;color:#14213d;font-size:25px;padding:14px 50px}
+.ghost{background:#fff;color:#14213d;font-size:19px;padding:14px 32px;margin-left:12px}
+.final{font-size:84px;font-weight:900;color:#ffd60a;line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.fan{display:flex;gap:9px;justify-content:center;margin:4px 0 10px}
+.pickrow{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:12px}
+.pickrow .lbl{font-weight:900;letter-spacing:.1em;font-size:14px}
+.pick{padding:9px 20px;font-size:16px;background:rgba(255,255,255,.25);color:#fff;box-shadow:none;border:3px solid transparent}
+.pick.on{background:#ffd60a;color:#14213d;border-color:#14213d}
+.endstats{display:flex;gap:11px;justify-content:center;margin:10px 0 14px}
+.estat{background:#fff;color:#14213d;border-radius:15px;padding:9px 18px;min-width:138px}
+.estat b{display:block;font-size:26px;color:#7209b7}
+.estat span{font-size:12.5px;font-weight:900;letter-spacing:.08em}
+.helpbox{background:#fff;color:#14213d;border-radius:18px;padding:20px 28px;max-width:760px;text-align:left;font-size:16px;line-height:1.55}
+.helpbox h2{font-size:30px;margin-bottom:8px}
+.helpbox b{color:#7209b7}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease both}
+.confetti{position:absolute;top:-10px;width:10px;height:16px;border-radius:3px;pointer-events:none;
+ animation:fall 2.4s ease-in both}
+@keyframes fall{to{transform:translateY(520px) rotate(720deg);opacity:0}}
+@media(max-width:900px){main{grid-template-columns:1fr}.panel{display:none}}
+</style></head><body>
 <div id="app">
-  <header>
-    <div class="brand"><b>BATIK</b> TRICK DUEL</div>
-    <span class="chip" id="trump-chip"></span>
-    <span class="chip" id="trick-chip"></span>
-    <div class="spacer"></div>
-    <span class="chip" id="series-chip"></span>
-    <button class="hbtn" id="help-btn" type="button">How to play</button>
-    <button class="hbtn" id="sound-btn" type="button">Sound: on</button>
-  </header>
-  <main>
-    <aside class="left">
-      <div class="panel-title">Score — tricks won</div>
-      <div class="score-row"><div class="who">You<small>the challenger</small></div><div class="big-score" id="score-you">0</div></div>
-      <div class="pips" id="pips-you"></div>
-      <div class="score-row"><div class="who">Laras<small>the batik master</small></div><div class="big-score" id="score-ai">0</div></div>
-      <div class="pips" id="pips-ai"></div>
-      <div class="panel-title" style="margin-top:4px">Trick history</div>
-      <div id="history"></div>
-      <div class="panel-title" style="margin-top:4px">Trump this match</div>
-      <div class="trump-card" id="trump-panel"></div>
-      <p class="rule">Trump beats the led suit. Next match, a new motif rules.</p>
-      <div class="panel-title" style="margin-top:4px">The deck</div>
-      <p class="rule"><span style="color:#7db3e8">●</span> Mega Mendung ·
-        <span style="color:#e8b34b">●</span> Kawung ·
-        <span style="color:#e07a5f">●</span> Parang<br>
-        30 cards, values 1–10, six dealt to each duellist.</p>
-    </aside>
-    <section id="table">
-      <div class="hand-label" id="ai-label"><span class="turn-dot"></span>Laras · <span id="ai-count"></span></div>
-      <div class="hand" id="ai-hand"></div>
-      <div id="center">
-        <div id="banner"></div>
-        <div id="trick">
-          <div class="slot" id="slot-ai">Laras</div>
-          <div class="vs">vs</div>
-          <div class="slot" id="slot-you">You</div>
-        </div>
-        <div id="prompt"></div>
-      </div>
-      <div class="hand" id="player-hand"></div>
-      <div class="hand-label" id="you-label"><span class="turn-dot"></span>Your hand — click a glowing card</div>
-    </section>
-    <aside class="right">
-      <div class="panel-title">How a trick works</div>
-      <p class="rule"><b>Follow suit</b> if you can — dimmed cards are locked.</p>
-      <p class="rule"><b>Highest trump</b> wins; with no trump, the highest card of the led suit wins.</p>
-      <p class="rule">The trick winner <b>leads next</b>. Most tricks after 6 wins the match.</p>
-      <div class="panel-title" style="margin-top:4px">Trick log</div>
-      <div id="log"></div>
-      <div class="keys"><kbd>1</kbd>–<kbd>6</kbd> play a card · <kbd>Enter</kbd> start / rematch<br><kbd>H</kbd> help · <kbd>M</kbd> mute</div>
-    </aside>
-  </main>
-</div>
+<header><div class="brand">21 <span>RAINBOW</span> DUEL</div>
+<span class="chip">⭐ YOU <b id="score-you">0</b> <span class="pips" id="pips-you">○○○○○</span></span>
+<span class="chip">🤖 ROBOT <b id="score-ai">0</b> <span class="pips" id="pips-ai">○○○○○</span></span>
+<span class="chip">FIRST TO <b>5</b></span>
+<span class="chip">🪙 <b id="chips">100</b></span>
+<span class="chip">🔥 STREAK <b id="streak">0</b></span>
+<div class="spacer"></div>
+<span class="chip">ROUND <b id="round">1</b></span>
+<button class="iconbtn" id="sound" type="button" title="Sound on/off (M)">🔇 SOUND</button>
+<button class="iconbtn" id="help-btn" type="button" title="Rules (?)">? HELP</button></header>
 
-<div class="overlay" id="title-screen">
-  <div class="sheet">
-    <div class="kicker">A duel of motifs · 1 vs 1 trick-taking</div>
-    <h1>BATIK <span class="gold">TRICK</span> DUEL</h1>
-    <p class="tagline">Outwit Laras, the batik master, across six tricks. One motif is trump — and it changes every match.</p>
-    <div class="fan" id="title-fan"></div>
-    <div class="rules">
-      <div class="rule-card"><b>1 · Follow the motif</b>Answer the led suit if you hold it. Locked cards dim so you always know your legal plays.</div>
-      <div class="rule-card"><b>2 · Trump rules</b>The golden-tagged motif beats every other suit. Spend your trumps wisely — Laras counts them.</div>
-      <div class="rule-card"><b>3 · Win the cloth</b>Take the most of 6 tricks to win the match, then rematch under a new trump.</div>
-    </div>
-    <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:10px">
-      <span style="font-size:12px;letter-spacing:.18em;color:var(--gold)">LARAS:</span>
-      <button class="hbtn diff-btn" data-diff="casual" type="button">Casual</button>
-      <button class="hbtn diff-btn" data-diff="master" type="button">Master</button>
-    </div>
-    <button class="big-btn" id="play-btn" type="button">▶&nbsp; Start the duel</button>
-    <div class="sub-note" id="title-trump-note"></div>
-  </div>
-</div>
+<main>
+<aside class="panel" id="left">
+<h3>🤖 DEALER PERSONALITY</h3>
+<button class="diff" data-diff="friendly" type="button">😊 Friendly<small>Stands on 16 — gentle robot</small></button>
+<button class="diff on" data-diff="classic" type="button">🤖 Classic<small>Stands on 17 — house rules</small></button>
+<button class="diff" data-diff="ruthless" type="button">🔥 Ruthless<small>Hits until 18 — fearless</small></button>
+<h3 style="margin-top:7px">📜 QUICK RULES</h3>
+<ul>
+<li>Closest to <b>21</b> wins the round; over 21 busts.</li>
+<li>Face cards = 10 · Ace = 1 or 11.</li>
+<li>Two-card 21 = 🌈 <b>Rainbow</b>, pays 1.5× bet.</li>
+<li>First to <b>5 rounds</b> takes the crown.</li>
+</ul>
+<p style="margin-top:6px;font-size:12px;white-space:nowrap">⌨️ <b>H</b> hit · <b>S</b> stand · <b>D</b> double · <b>?</b> help</p>
+</aside>
 
-<div class="overlay" id="end-screen" hidden>
-  <div class="sheet" id="end-sheet">
-    <div class="kicker" id="end-kicker">Match over</div>
-    <h1 id="end-title">You win!</h1>
-    <div class="final-score" id="end-score">4 – 2</div>
-    <p class="tagline" id="end-line"></p>
-    <button class="big-btn" id="rematch-btn" type="button">↻&nbsp; Rematch — new trump</button>
-    <div class="sub-note" id="end-series"></div>
-  </div>
-</div>
+<section id="table">
+<div><div class="who"><span id="dealer-name">🤖 ROBO-DEALER · CLASSIC</span><span class="total" id="ai-total">?</span></div>
+<div class="hand" id="ai-hand"></div></div>
+<div id="banner"></div>
+<div><div class="hand" id="you-hand"></div>
+<div class="who">⭐ YOU<span class="total" id="you-total">0</span><span class="soft" id="soft" hidden>SOFT</span></div></div>
+<div id="actions"><button id="hit" type="button">＋ HIT</button>
+<button id="stand" type="button">✋ STAND</button>
+<button id="double" type="button">×2 DOUBLE</button></div>
+<div id="tip">Get closer to 21 than the robot — over 21 busts!</div>
+<div id="history"></div>
+</section>
 
-<div class="overlay" id="help-screen" hidden>
-  <div class="sheet">
-    <div class="kicker">How to play</div>
-    <h1 style="font-size:42px">Rules of the <span class="gold">duel</span></h1>
-    <div class="help-list">
-      <p>· The deck holds <b>30 cards</b>: Mega Mendung, Kawung and Parang, values <b>1–10</b>. You and Laras each draw <b>6</b>.</p>
-      <p>· One motif is <b>trump</b> for the whole match, marked with a gold tag. It rotates every rematch.</p>
-      <p>· The leader plays any card. The follower <b>must follow suit</b> if able; otherwise any card may be played, and a trump steals the trick.</p>
-      <p>· Highest trump wins the trick, else the highest card of the led suit. The winner leads the next trick.</p>
-      <p>· After <b>6 tricks</b> the higher score wins the match; 3–3 is a draw. Click a glowing card, or press <kbd>1</kbd>–<kbd>6</kbd>.</p>
-    </div>
-    <button class="big-btn" id="help-close" type="button">Back to the table</button>
-  </div>
-</div>
-<p id="status" role="status" aria-live="polite"></p>
+<aside class="panel" id="right">
+<h3>🪙 NEXT BET</h3>
+<div class="bets">
+<button class="bet" data-bet="10" type="button">10</button>
+<button class="bet on" data-bet="25" type="button">25</button>
+<button class="bet" data-bet="50" type="button">50</button></div>
+<div class="stat"><span>Chips</span><b id="st-chips">100</b></div>
+<div class="stat"><span>This round</span><b id="st-roundbet">25</b></div>
+<div class="stat"><span>Win streak / best</span><b id="st-streak">0 / 0</b></div>
+<div class="stat"><span>Rounds W–L–P</span><b id="st-wlp">0–0–0</b></div>
+<div class="stat"><span>🌈 Rainbows</span><b id="st-rainbow">0</b></div>
+<div class="stat"><span>Cards in shoe</span><b id="st-shoe">52</b></div>
+<h3 style="margin-top:10px">🧾 ROUND LOG</h3>
+<div id="log">No rounds yet — good luck!</div>
+</aside>
+</main></div>
+
+<div class="overlay" id="title"><div class="sheet">
+<h1>21 <span class="y">RAINBOW</span> <span class="p">DUEL</span></h1>
+<p class="tag">The brightest blackjack duel on the table — beat the Robo-Dealer, first to 5 rounds wins the crown!</p>
+<div class="fan" id="fan"></div>
+<div class="rules">
+<div class="rule"><b>1 · Hit, stand or double</b>Draw toward 21. Face cards count 10, aces 1 or 11. Double = 2× bet, one card only.</div>
+<div class="rule"><b>2 · Don't bust</b>Over 21 loses instantly. A two-card 21 is a 🌈 Rainbow and pays 1.5× your bet.</div>
+<div class="rule"><b>3 · Pick your robot</b>Friendly stands on 16, Classic on 17, Ruthless hits until 18. Win rounds, reach 5.</div></div>
+<div class="pickrow"><span class="lbl">DEALER:</span>
+<button class="pick" data-diff="friendly" type="button">😊 Friendly</button>
+<button class="pick on" data-diff="classic" type="button">🤖 Classic</button>
+<button class="pick" data-diff="ruthless" type="button">🔥 Ruthless</button></div>
+<button class="big" id="play" type="button">▶ PLAY</button>
+</div></div>
+
+<div class="overlay" id="end" hidden><div class="sheet" id="end-sheet">
+<h1 id="end-title">🏆 YOU WIN!</h1>
+<div class="final" id="end-score">5 – 2</div>
+<p class="tag" id="end-line"></p>
+<div class="endstats">
+<div class="estat"><b id="es-chips">100</b><span>🪙 CHIPS LEFT</span></div>
+<div class="estat"><b id="es-streak">0</b><span>🔥 BEST STREAK</span></div>
+<div class="estat"><b id="es-rainbow">0</b><span>🌈 RAINBOWS</span></div>
+<div class="estat"><b id="es-rounds">7</b><span>🧾 ROUNDS PLAYED</span></div></div>
+<div id="history-end" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px"></div>
+<button class="big" id="rematch" type="button">↻ REMATCH</button>
+<button class="ghost" id="to-title" type="button">TITLE</button>
+</div></div>
+
+<div class="overlay" id="help" hidden><div class="helpbox">
+<h2>📜 How to play</h2>
+<p><b>Goal:</b> finish closer to 21 than the Robo-Dealer without going over. First to win <b>5 rounds</b> takes the match.</p>
+<p><b>Cards:</b> 2–10 face value · J/Q/K = 10 · Ace = 11, or 1 if 11 would bust (a “soft” hand).</p>
+<p><b>Moves:</b> <b>HIT</b> draw a card · <b>STAND</b> keep your total · <b>DOUBLE</b> (first move only) double this round's bet, take exactly one card, then stand.</p>
+<p><b>Dealer:</b> 😊 Friendly stands on 16 · 🤖 Classic stands on 17 · 🔥 Ruthless hits until 18. Switch anytime with the left panel or keys 1/2/3 — it applies from the dealer's next turn.</p>
+<p><b>Chips:</b> start with 100. Pick the next bet (10/25/50, key B). Win = +bet, 🌈 Rainbow (two-card 21) = +1.5× bet, loss = −bet, push = refund. Broke? The house refills you to 100.</p>
+<p><b>Keys:</b> H hit · S stand · D double · B bet · 1/2/3 dealer · M sound · ? help · Enter play/rematch · Esc close.</p>
+<p style="text-align:center;margin-top:12px"><button class="big" id="help-close" type="button">GOT IT ▶</button></p>
+</div></div>
+
 <script>
 "use strict";
-/* Batik Trick Duel — original 1v1 trick-taking card game.
-   Three batik motifs are the suits; one is trump each match.
-   Pure static file: no network, no libraries, all art is inline SVG/CSS. */
-
-const SUITS = [
-  { id:"mendung", name:"Mega Mendung", short:"Mendung", color:"#2e6fb7" },
-  { id:"kawung",  name:"Kawung",       short:"Kawung",  color:"#c98a1b" },
-  { id:"parang",  name:"Parang",       short:"Parang",  color:"#b5442c" },
-];
-const HAND_SIZE = 6, MAX_VALUE = 10;
-const $ = (id) => document.getElementById(id);
-const suitOf = (card) => SUITS.find((s) => s.id === card.suit);
-
-/* ---------- seeded random ( ?seed= makes a match reproducible ) ---------- */
-const params = new URLSearchParams(location.search);
-let rngState = (parseInt(params.get("seed") || "", 10) || (Math.random() * 2 ** 31)) >>> 0;
-function rand() { // mulberry32
-  rngState = (rngState + 0x6D2B79F5) >>> 0;
-  let t = rngState;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+const SUITS=[{s:"♥",c:"#ef233c",n:"HEARTS"},{s:"♦",c:"#f77f00",n:"DIAMONDS"},
+ {s:"♣",c:"#06d6a0",n:"CLUBS"},{s:"♠",c:"#4361ee",n:"SPADES"}];
+const RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const DIFFS={friendly:{label:"😊 FRIENDLY",stand:16},classic:{label:"🤖 CLASSIC",stand:17},
+ ruthless:{label:"🔥 RUTHLESS",stand:18}};
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const FAST=params.has("fast");
+const T={dealer:FAST?60:650,pause:FAST?160:2000,rainbow:FAST?60:750};
+let seed=(parseInt(params.get("seed")||"",10)||(Math.random()*2**31))>>>0;
+function rand(){seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^(t>>>15),t|1);
+ t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+const G={screen:"title",you:[],ai:[],score:{you:0,ai:0},round:1,deck:[],reveal:false,busy:false,
+ diff:"classic",bet:25,roundBet:25,chips:100,streak:0,best:0,wlp:{w:0,l:0,p:0},rainbows:0,
+ history:[],sound:false,doubled:false};
+window.__G=G;
+function newDeck(){const d=[];for(const s of SUITS)for(const r of RANKS)d.push({r,s});
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function value(hand){let t=0,aces=0;for(const c of hand){if(c.r==="A"){t+=11;aces++}
+ else t+=["J","Q","K"].includes(c.r)?10:+c.r}while(t>21&&aces){t-=10;aces--}return t}
+function isSoft(hand){let t=0,aces=0;for(const c of hand){if(c.r==="A"){t+=11;aces++}
+ else t+=["J","Q","K"].includes(c.r)?10:+c.r}while(t>21&&aces){t-=10;aces--}return aces>0&&t<=21}
+function cardHTML(c,back,i,flip){if(back)return '<div class="card back deal" style="animation-delay:'+(i*90)+'ms"></div>';
+ return `<div class="card ${flip?"flip":"deal"}" style="color:${c.s.c};animation-delay:${flip?0:i*90}ms"><div class="v">${c.r}</div>
+ <div class="s">${c.s.s}</div><div class="b">${c.s.n}</div></div>`}
+function banner(t){const b=$("banner");b.textContent=t;b.classList.remove("pop");
+ if(t){void b.offsetWidth;b.classList.add("pop")}}
+let AC=null;
+function beep(f,d){if(!G.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";
+ g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function tip(){
+ if(G.screen!=="playing"||G.busy||G.reveal)return "Get closer to 21 than the robot — over 21 busts!";
+ const y=value(G.you),up=G.ai.length?value([G.ai[0]]):0;
+ if(y===21)return "🌈 21! Standing automatically…";
+ if(G.you.length===2&&(y===10||y===11))return `💡 Coach: ${y} vs dealer ${up} — DOUBLE is the strong play!`;
+ if(y<=11)return `💡 Coach: ${y} can't bust — HIT for free.`;
+ if(y<=16)return up>=7?`💡 Coach: dealer shows ${up} (strong) — HIT your ${y}.`
+   :`💡 Coach: dealer shows ${up} (weak) — STAND on ${y}, let it bust.`;
+ return `💡 Coach: ${y} is strong — STAND and make the robot chase you.`;
 }
-function shuffled(deck) {
-  const d = deck.slice();
-  for (let i = d.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [d[i], d[j]] = [d[j], d[i]];
-  }
-  return d;
+function histHTML(){return G.history.slice(-7).map(h=>
+ `<span class="hchip ${h.res}">${h.res==="w"?"⭐":h.res==="l"?"🤖":"🤝"} R${h.round} ${h.y}–${h.a}</span>`).join("")}
+function render(){
+ $("score-you").textContent=G.score.you;$("score-ai").textContent=G.score.ai;
+ $("pips-you").textContent="●".repeat(G.score.you)+"○".repeat(Math.max(0,5-G.score.you));
+ $("pips-ai").textContent="●".repeat(G.score.ai)+"○".repeat(Math.max(0,5-G.score.ai));
+ $("round").textContent=G.round;$("chips").textContent=G.chips;$("streak").textContent=G.streak;
+ $("dealer-name").textContent="ROBO-DEALER · "+DIFFS[G.diff].label;
+ $("you-hand").innerHTML=G.you.map((c,i)=>cardHTML(c,false,i)).join("");
+ $("ai-hand").innerHTML=G.ai.map((c,i)=>cardHTML(c,!G.reveal&&i===1,i,G.reveal&&i===1)).join("");
+ $("you-total").textContent=value(G.you);
+ $("soft").hidden=!(isSoft(G.you)&&G.you.length);
+ $("ai-total").textContent=G.reveal?value(G.ai):(G.ai.length?value([G.ai[0]])+" + ?":"?");
+ const off=G.screen!=="playing"||G.busy;
+ $("hit").disabled=off;$("stand").disabled=off;
+ $("double").disabled=off||G.you.length!==2;
+ $("double").textContent="×2 DOUBLE ("+G.roundBet*2+")";
+ document.querySelectorAll(".diff,.pick").forEach(b=>b.classList.toggle("on",b.dataset.diff===G.diff));
+ document.querySelectorAll(".bet").forEach(b=>b.classList.toggle("on",+b.dataset.bet===G.bet));
+ $("st-chips").textContent=G.chips;$("st-roundbet").textContent=G.roundBet+(G.doubled?" (doubled)":"");
+ $("st-streak").textContent=G.streak+" / "+G.best;
+ $("st-wlp").textContent=`${G.wlp.w}–${G.wlp.l}–${G.wlp.p}`;
+ $("st-rainbow").textContent=G.rainbows;$("st-shoe").textContent=G.deck.length;
+ $("history").innerHTML=histHTML();
+ $("log").innerHTML=G.history.length?G.history.slice(-5).reverse().map(h=>
+  `<div class="${h.res}">R${h.round}: ${h.y}–${h.a} ${h.res==="w"?"WIN +"+h.delta:h.res==="l"?"LOSS "+h.delta:"PUSH"}</div>`).join("")
+  :"No rounds yet — good luck!";
+ $("tip").textContent=tip();
 }
-
-/* ---------- original motif artwork, one SVG per suit ---------- */
-function motifSVG(suitId, color) {
-  if (suitId === "mendung") { // mega mendung: stacked scalloped rain clouds
-    let clouds = "";
-    const rows = [[50, 30, 30], [36, 48, 24], [64, 48, 24], [50, 64, 27]];
-    rows.forEach(([cx, cy, r], i) => {
-      clouds += `<path d="M ${cx - r} ${cy + r * 0.55} a ${r} ${r * 0.78} 0 0 1 ${r * 2} 0 Z"
-        fill="${color}" opacity="${0.95 - i * 0.13}"/>`;
-      clouds += `<path d="M ${cx - r * 0.62} ${cy + r * 0.34} a ${r * 0.62} ${r * 0.5} 0 0 1 ${r * 1.24} 0"
-        fill="none" stroke="#f7ecd4" stroke-width="3" opacity="0.75"/>`;
-    });
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">${clouds}</svg>`;
-  }
-  if (suitId === "kawung") { // four overlapping petals around a seed
-    let petals = "";
-    for (let k = 0; k < 4; k++) {
-      petals += `<ellipse cx="50" cy="31" rx="15" ry="21" fill="${color}" opacity="0.82" transform="rotate(${k * 90} 50 50)"/>`;
-    }
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">${petals}<circle cx="50" cy="50" r="8" fill="#f7ecd4" stroke="${color}" stroke-width="3"/></svg>`;
-  }
-  // parang: diagonal flame-wave blades
-  let blades = "";
-  for (let k = 0; k < 3; k++) {
-    const x = 22 + k * 26;
-    blades += `<path d="M ${x} 84 C ${x - 12} 58, ${x + 16} 44, ${x + 4} 16 C ${x + 20} 40, ${x + 8} 62, ${x + 14} 84 Z" fill="${color}" opacity="${0.95 - k * 0.18}"/>`;
-  }
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${blades}</svg>`;
+function deal(){
+ let note="";
+ if(G.deck.length<15){G.deck=newDeck();note=" 🔀 Shoe reshuffled!";}
+ if(G.chips<10){G.chips=100;note+=" 🏦 House refills you to 100 chips!";}
+ G.roundBet=Math.min(G.bet,G.chips);G.doubled=false;
+ G.you=[G.deck.pop(),G.deck.pop()];G.ai=[G.deck.pop(),G.deck.pop()];
+ G.reveal=false;G.busy=false;
+ banner("Your move — hit, stand or double?"+note);beep(520,.09);render();
+ if(value(G.you)===21)setTimeout(()=>stand(),T.rainbow);
 }
-
-/* ---------- game state ---------- */
-const G = {
-  screen: "title",          // title | playing | over
-  matchNo: 0, trump: "kawung",
-  you: [], ai: [],          // hands of {suit, value}
-  leader: "you",            // who leads the current trick
-  trick: { you: null, ai: null },
-  score: { you: 0, ai: 0 },
-  series: { you: 0, ai: 0, draws: 0 },
-  trickNo: 1, busy: false, lastWinner: null, log: [], history: [],
-  justPlayed: null,         // "you" | "ai" for the entry animation
-  dealtAt: 0, difficulty: "master",
-};
-
-function buildDeck() {
-  const deck = [];
-  for (const s of SUITS) for (let v = 1; v <= MAX_VALUE; v++) deck.push({ suit: s.id, value: v });
-  return deck;
+function start(){G.score={you:0,ai:0};G.round=1;G.deck=newDeck();G.screen="playing";
+ G.chips=100;G.streak=0;G.best=0;G.wlp={w:0,l:0,p:0};G.rainbows=0;G.history=[];
+ $("title").hidden=true;$("end").hidden=true;deal()}
+function hit(){if(G.screen!=="playing"||G.busy)return;
+ G.you.push(G.deck.pop());beep(660,.08);render();
+ if(value(G.you)>21)finish("bust");else if(value(G.you)===21)stand()}
+function doubleDown(){if(G.screen!=="playing"||G.busy||G.you.length!==2)return;
+ G.doubled=true;G.roundBet*=2;G.you.push(G.deck.pop());beep(440,.12);render();
+ if(value(G.you)>21)finish("bust");else setTimeout(()=>stand(),FAST?60:550)}
+function dealerHits(){return value(G.ai)<DIFFS[G.diff].stand}
+function stand(){if(G.screen!=="playing"||G.busy)return;G.busy=true;G.reveal=true;render();
+ const step=()=>{if(dealerHits()){G.ai.push(G.deck.pop());beep(380,.08);render();setTimeout(step,T.dealer)}
+  else finish("compare")};setTimeout(step,T.dealer)}
+function finish(how){
+ G.reveal=true;G.busy=true;const y=value(G.you),a=value(G.ai);let msg,winner=null;
+ const rainbow=y===21&&G.you.length===2;
+ if(how==="bust"){msg=`💥 BUST! ${y} — robot takes the round`;winner="ai"}
+ else if(a>21){msg=`🤖 Robot busts with ${a} — you win!`;winner="you"}
+ else if(y>a){msg=rainbow?`🌈 RAINBOW 21 beats ${a} — pays 1.5×!`:`⭐ ${y} beats ${a} — you win the round!`;winner="you"}
+ else if(a>y){msg=`🤖 ${a} beats ${y} — robot wins the round`;winner="ai"}
+ else msg=`🤝 Push at ${y} — bet refunded`;
+ let delta=0;
+ if(winner==="you"){delta=rainbow?Math.floor(G.roundBet*1.5):G.roundBet;G.score.you++;G.wlp.w++;
+  G.streak++;G.best=Math.max(G.best,G.streak);if(rainbow)G.rainbows++;beep(880,.18)}
+ else if(winner==="ai"){delta=-G.roundBet;G.score.ai++;G.wlp.l++;G.streak=0;beep(220,.2)}
+ else G.wlp.p++;
+ G.chips=Math.max(0,G.chips+delta);
+ G.history.push({round:G.round,res:winner==="you"?"w":winner==="ai"?"l":"p",y,a,delta});
+ banner(msg+(delta?"  ("+(delta>0?"+":"")+delta+" 🪙)":""));render();
+ setTimeout(()=>{if(G.score.you>=5||G.score.ai>=5)endMatch();
+  else{G.round++;deal()}},T.pause);
 }
-const bySuitThenValue = (a, b) =>
-  SUITS.findIndex((s) => s.id === a.suit) - SUITS.findIndex((s) => s.id === b.suit) || b.value - a.value;
-
-function startMatch() {
-  G.matchNo += 1;
-  G.trump = SUITS[(G.matchNo - 1) % SUITS.length].id; // trump rotates every match
-  const deck = shuffled(buildDeck());
-  G.you = deck.slice(0, HAND_SIZE).sort(bySuitThenValue);
-  G.ai = deck.slice(HAND_SIZE, HAND_SIZE * 2);
-  G.score = { you: 0, ai: 0 };
-  G.trickNo = 1;
-  G.trick = { you: null, ai: null };
-  G.leader = G.matchNo % 2 === 1 ? "you" : "ai"; // first lead alternates
-  G.lastWinner = null; G.log = []; G.history = []; G.busy = false; G.justPlayed = null;
-  G.screen = "playing"; G.dealtAt = Date.now();
-  $("title-screen").hidden = true;
-  $("end-screen").hidden = true;
-  setBanner(`${suitOf({ suit: G.trump }).name} is trump`);
-  render();
-  announce(`Match ${G.matchNo}. ${suitOf({ suit: G.trump }).name} is trump.`);
-  if (G.leader === "ai") scheduleAiLead();
+function confetti(){const sheet=$("end-sheet");sheet.querySelectorAll(".confetti").forEach(e=>e.remove());
+ const cols=["#ffd60a","#f72585","#4cc9f0","#06d6a0","#ff8fab"];
+ for(let i=0;i<42;i++){const d=document.createElement("div");d.className="confetti";
+  d.style.left=(rand()*96)+"%";d.style.background=cols[i%cols.length];
+  d.style.animationDelay=(rand()*.7)+"s";sheet.appendChild(d)}}
+function endMatch(){G.screen="over";const win=G.score.you>G.score.ai;
+ $("end-title").textContent=win?"🏆 YOU WIN!":"🤖 ROBOT WINS";
+ $("end-score").textContent=`${G.score.you} – ${G.score.ai}`;
+ $("end-line").textContent=win?"Rainbow champion! The "+DIFFS[G.diff].label+" dealer demands a rematch."
+  :"The "+DIFFS[G.diff].label+" dealer keeps the crown. Shuffle up and take it back!";
+ $("es-chips").textContent=G.chips;$("es-streak").textContent=G.best;
+ $("es-rainbow").textContent=G.rainbows;$("es-rounds").textContent=G.history.length;
+ $("history-end").innerHTML=histHTML();
+ $("end").hidden=false;render();if(win){confetti();beep(1046,.3)}}
+function setDiff(d){if(!DIFFS[d])return;G.diff=d;render();
+ if(G.screen==="playing")banner("Dealer switched: "+DIFFS[d].label+" — stands on "+DIFFS[d].stand)}
+function setBet(b){G.bet=b;render();
+ if(G.screen==="playing")banner("Next round bet: "+b+" 🪙")}
+$("hit").addEventListener("click",hit);
+$("stand").addEventListener("click",stand);
+$("double").addEventListener("click",doubleDown);
+$("play").addEventListener("click",start);
+$("rematch").addEventListener("click",start);
+$("to-title").addEventListener("click",()=>{G.screen="title";$("end").hidden=true;$("title").hidden=false;render()});
+document.querySelectorAll(".diff,.pick").forEach(b=>b.addEventListener("click",()=>setDiff(b.dataset.diff)));
+document.querySelectorAll(".bet").forEach(b=>b.addEventListener("click",()=>setBet(+b.dataset.bet)));
+$("sound").addEventListener("click",()=>{G.sound=!G.sound;
+ $("sound").textContent=G.sound?"🔊 SOUND":"🔇 SOUND";if(G.sound)beep(880,.12)});
+$("help-btn").addEventListener("click",()=>{$("help").hidden=false});
+$("help-close").addEventListener("click",()=>{$("help").hidden=true});
+document.addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+ if(k==="escape"){$("help").hidden=true;return}
+ if(!$("help").hidden)return;
+ if(e.key==="Enter"&&G.screen!=="playing")start();
+ else if(k==="h")hit();else if(k==="s")stand();else if(k==="d")doubleDown();
+ else if(k==="b")setBet(G.bet===10?25:G.bet===25?50:10);
+ else if(k==="1")setDiff("friendly");else if(k==="2")setDiff("classic");
+ else if(k==="3")setDiff("ruthless");
+ else if(k==="m")$("sound").click();
+ else if(e.key==="?")$("help").hidden=false;});
+function stage(kind){
+ $("fan").innerHTML=[{r:"A",s:SUITS[0]},{r:"K",s:SUITS[3]},{r:"Q",s:SUITS[1]},{r:"J",s:SUITS[2]}]
+  .map((c,i)=>cardHTML(c,false,i)).join("");
+ if(kind==="title"){render();return}
+ G.screen="playing";$("title").hidden=true;G.deck=newDeck().slice(0,38);
+ G.chips=150;G.bet=25;G.roundBet=25;G.streak=2;G.best=3;G.rainbows=1;
+ G.wlp={w:2,l:1,p:0};
+ G.history=[{round:1,res:"w",y:20,a:18,delta:25},{round:2,res:"l",y:17,a:19,delta:-25},
+  {round:3,res:"w",y:21,a:17,delta:37}];
+ if(kind==="play"){G.score={you:2,ai:1};G.round=4;
+  G.ai=[{r:"9",s:SUITS[3]},{r:"7",s:SUITS[0]}];
+  G.you=[{r:"K",s:SUITS[0]},{r:"8",s:SUITS[2]}];
+  banner("18 vs dealer 9 — hit, stand or double?");render()}
+ else{G.score=kind==="win"?{you:5,ai:2}:{you:2,ai:5};G.round=7;G.chips=kind==="win"?212:38;
+  if(kind==="win"){G.wlp={w:5,l:2,p:0};G.history.push(
+   {round:4,res:"w",y:18,a:16,delta:25},{round:5,res:"l",y:16,a:20,delta:-25},
+   {round:6,res:"w",y:19,a:17,delta:25},{round:7,res:"w",y:21,a:17,delta:37})}
+  else{G.wlp={w:2,l:5,p:0};G.streak=0;G.history.push(
+   {round:4,res:"l",y:16,a:18,delta:-25},{round:5,res:"w",y:20,a:16,delta:25},
+   {round:6,res:"l",y:17,a:19,delta:-25},{round:7,res:"l",y:18,a:21,delta:-25})}
+  G.ai=[{r:"9",s:SUITS[3]},{r:"8",s:SUITS[0]}];
+  G.you=[{r:"A",s:SUITS[0]},{r:"K",s:SUITS[2]}];G.reveal=true;render();endMatch()}
 }
-
-/* ---------- rules ---------- */
-function legalCards(hand, ledCard) {
-  if (!ledCard) return hand.slice();
-  const follow = hand.filter((c) => c.suit === ledCard.suit);
-  return follow.length ? follow : hand.slice();
-}
-function trickWinner(leadCard, followCard) {
-  // returns "leader" or "follower"
-  if (followCard.suit === G.trump && leadCard.suit !== G.trump) return "follower";
-  if (followCard.suit === leadCard.suit && followCard.value > leadCard.value) return "follower";
-  return "leader";
-}
-const cardName = (c) => `${suitOf(c).short} ${c.value}`;
-
-/* ---------- Laras, the AI ----------
-   Follows with the cheapest winning card; if she cannot win she sheds her
-   lowest non-trump. Leading, she probes with a strong non-trump and keeps
-   trumps for stealing tricks. In the endgame (two tricks left) she leads
-   her highest trump to draw yours out while she still holds the lead. */
-function aiChoose() {
-  const led = G.trick.you;
-  const legal = legalCards(G.ai, led);
-  if (G.difficulty === "casual" && rand() < 0.35)
-    return legal[Math.floor(rand() * legal.length)];
-  if (led) {
-    const winners = legal.filter((c) => trickWinner(led, c) === "follower")
-      .sort((a, b) => (a.suit === G.trump) - (b.suit === G.trump) || a.value - b.value);
-    if (winners.length) return winners[0];
-    const shed = legal.slice().sort((a, b) =>
-      (a.suit === G.trump) - (b.suit === G.trump) || a.value - b.value);
-    return shed[0];
-  }
-  const trumps = G.ai.filter((c) => c.suit === G.trump).sort((a, b) => b.value - a.value);
-  if (G.ai.length <= 2 && trumps.length && trumps[0].value >= 8) return trumps[0];
-  const nonTrump = G.ai.filter((c) => c.suit !== G.trump).sort((a, b) => b.value - a.value);
-  if (nonTrump.length) {
-    // lead the strongest card of her longest non-trump suit
-    const counts = {};
-    for (const c of nonTrump) counts[c.suit] = (counts[c.suit] || 0) + 1;
-    return nonTrump.sort((a, b) => counts[b.suit] - counts[a.suit] || b.value - a.value)[0];
-  }
-  return G.ai.slice().sort((a, b) => b.value - a.value)[0];
-}
-
-/* ---------- flow ---------- */
-function playYou(index) {
-  if (G.screen !== "playing" || G.busy || G.trick.you) return;
-  if (G.leader === "ai" && !G.trick.ai) return; // still waiting for her lead
-  const card = G.you[index];
-  if (!card || !legalCards(G.you, G.trick.ai).includes(card)) { buzz(); return; }
-  G.you.splice(index, 1);
-  G.trick.you = card; G.justPlayed = "you";
-  blip(520);
-  render();
-  if (G.trick.ai) resolveTrick();
-  else { G.busy = true; setTimeout(aiFollow, 700); }
-}
-function aiFollow() {
-  const card = aiChoose();
-  G.ai.splice(G.ai.indexOf(card), 1);
-  G.trick.ai = card; G.justPlayed = "ai"; G.busy = false;
-  blip(392);
-  render();
-  resolveTrick();
-}
-function scheduleAiLead() {
-  G.busy = true;
-  setTimeout(() => {
-    if (G.screen !== "playing") return;
-    const card = aiChoose();
-    G.ai.splice(G.ai.indexOf(card), 1);
-    G.trick.ai = card; G.justPlayed = "ai"; G.busy = false;
-    blip(392);
-    render();
-  }, 800);
-}
-function resolveTrick() {
-  G.busy = true;
-  const leadCard = G.leader === "you" ? G.trick.you : G.trick.ai;
-  const followCard = G.leader === "you" ? G.trick.ai : G.trick.you;
-  const winnerSide = trickWinner(leadCard, followCard);
-  const winner = winnerSide === "leader" ? G.leader : (G.leader === "you" ? "ai" : "you");
-  G.lastWinner = winner;
-  setTimeout(() => {
-    G.score[winner] += 1;
-    G.history.push(winner);
-    const trumped = followCard.suit === G.trump && leadCard.suit !== G.trump;
-    G.log.unshift({
-      cls: winner === "you" ? "win" : "lose",
-      text: `Trick ${G.trickNo}: ${winner === "you" ? "You take it" : "Laras takes it"} — ${cardName(G.trick.you)} vs ${cardName(G.trick.ai)}${trumped ? " (trump!)" : ""}`,
-    });
-    setBanner(winner === "you" ? "✦ You take the trick" : "Laras takes the trick");
-    winner === "you" ? chime() : lowTone();
-    announce(`${winner === "you" ? "You win" : "Laras wins"} trick ${G.trickNo}. Score ${G.score.you} to ${G.score.ai}.`);
-    render();
-    setTimeout(() => {
-      G.trick = { you: null, ai: null };
-      G.justPlayed = null; G.lastWinner = null; G.busy = false;
-      if (G.trickNo >= HAND_SIZE) return endMatch();
-      G.trickNo += 1;
-      G.leader = winner;
-      setBanner("");
-      render();
-      if (G.leader === "ai") scheduleAiLead();
-    }, 1250);
-  }, 650);
-}
-function endMatch() {
-  G.screen = "over";
-  const { you, ai } = G.score;
-  let title, line;
-  if (you > ai) { title = "You win the cloth!"; line = "Laras bows over the loom. The motif is yours — this time."; G.series.you += 1; }
-  else if (ai > you) { title = "Laras wins"; line = "The master keeps her cloth. Study her trumps and challenge her again."; G.series.ai += 1; }
-  else { title = "A perfect draw"; line = "Three tricks each — the pattern balances. One more match to break it?"; G.series.draws += 1; }
-  $("end-kicker").textContent = `Match ${G.matchNo} · ${suitOf({ suit: G.trump }).name} was trump`;
-  $("end-title").textContent = title;
-  $("end-score").textContent = `${you} – ${ai}`;
-  $("end-line").textContent = line;
-  $("end-series").textContent =
-    `Series — You ${G.series.you} · Laras ${G.series.ai} · Draws ${G.series.draws}. Next trump: ${SUITS[G.matchNo % SUITS.length].name}.`;
-  $("end-screen").hidden = false;
-  if (you > ai) { fanfare(); petals(); }
-  render();
-  announce(`${title} Final score ${you} to ${ai}.`);
-}
-
-/* ---------- sound: tiny WebAudio synth, no audio files ---------- */
-let audioCtx = null, soundOn = true;
-function tone(freq, at, dur, type = "sine", gain = 0.12) {
-  if (!soundOn) return;
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const t = audioCtx.currentTime + at;
-    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.type = type; osc.frequency.value = freq;
-    g.gain.setValueAtTime(gain, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(g).connect(audioCtx.destination);
-    osc.start(t); osc.stop(t + dur);
-  } catch (e) { /* audio is decoration only */ }
-}
-const blip = (f) => tone(f, 0, 0.12, "triangle", 0.08);
-const buzz = () => tone(140, 0, 0.16, "square", 0.05);
-const chime = () => { tone(659, 0, 0.22); tone(880, 0.09, 0.3); };
-const lowTone = () => tone(262, 0, 0.3, "triangle", 0.09);
-const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.42, "triangle", 0.13));
-function petals() {
-  const sheet = $("end-sheet");
-  sheet.querySelectorAll(".petal").forEach((p) => p.remove());
-  const colors = ["#d9a441", "#2e6fb7", "#b5442c", "#f0c877"];
-  for (let i = 0; i < 22; i++) {
-    const p = document.createElement("span");
-    p.className = "petal";
-    p.style.left = `${i % 2 ? 82 + rand() * 16 : rand() * 16}%`;
-    p.style.top = "-24px";
-    p.style.background = colors[i % colors.length];
-    p.style.animation = `fall ${2.4 + rand() * 1.8}s ease-in ${-rand() * 2.2}s both`;
-    sheet.appendChild(p);
-  }
-}
-</script>
-<script>
-"use strict";
-/* ---------- rendering ---------- */
-function cardHTML(card, extraClass = "") {
-  const s = suitOf(card);
-  const isTrump = card.suit === G.trump;
-  return `<div class="card ${isTrump ? "trump" : ""} ${extraClass}" role="img"
-      aria-label="${s.name} ${card.value}${isTrump ? ", trump" : ""}">
-    ${isTrump ? '<span class="trump-tag">TRUMP</span>' : ""}
-    <div class="corner" style="color:${s.color}"><div class="v">${card.value}</div><div class="s">${s.short}</div></div>
-    <div class="motif">${motifSVG(card.suit, s.color)}</div>
-    <div class="band" style="color:${s.color}">${s.short}</div>
-    <div class="corner br" style="color:${s.color}"><div class="v">${card.value}</div><div class="s">${s.short}</div></div>
-  </div>`;
-}
-function fanTilt(i, n) {
-  const mid = (n - 1) / 2;
-  return `--tilt:${(i - mid) * 1.8}deg; --lift:${Math.abs(i - mid) * 2.5}px;`;
-}
-function setBanner(text) {
-  const b = $("banner");
-  b.textContent = text;
-  b.classList.remove("banner-pop");
-  if (text) { void b.offsetWidth; b.classList.add("banner-pop"); }
-}
-function announce(text) { $("status").textContent = text; }
-
-function render() {
-  const trumpSuit = suitOf({ suit: G.trump });
-  $("trump-chip").innerHTML =
-    `<span class="dot" style="background:${trumpSuit.color}"></span> Trump: <b>${trumpSuit.name}</b>`;
-  $("trick-chip").textContent = `Trick ${Math.min(G.trickNo, HAND_SIZE)} of ${HAND_SIZE}`;
-  $("series-chip").textContent =
-    `Series · You ${G.series.you} — ${G.series.ai} Laras${G.series.draws ? ` · ${G.series.draws} draw${G.series.draws > 1 ? "s" : ""}` : ""}`;
-  $("score-you").textContent = G.score.you;
-  $("score-ai").textContent = G.score.ai;
-  $("pips-you").innerHTML = Array.from({ length: HAND_SIZE },
-    (_, i) => `<span class="pip ${i < G.score.you ? "on" : ""}"></span>`).join("");
-  $("pips-ai").innerHTML = Array.from({ length: HAND_SIZE },
-    (_, i) => `<span class="pip ${i < G.score.ai ? "on" : ""}"></span>`).join("");
-  $("history").innerHTML = Array.from({ length: HAND_SIZE }, (_, i) => {
-    const w = G.history[i];
-    return `<span class="hist ${w || ""}" title="Trick ${i + 1}${w ? `: ${w === "you" ? "you" : "Laras"}` : ""}">${i + 1}</span>`;
-  }).join("");
-  $("trump-panel").innerHTML =
-    `<div class="motif">${motifSVG(G.trump, trumpSuit.color)}</div>
-     <div><div class="tname">${trumpSuit.name}</div><div class="tsub">beats every other motif</div></div>`;
-
-  // Laras: face-down batik backs
-  $("ai-count").textContent = `${G.ai.length} card${G.ai.length === 1 ? "" : "s"}`;
-  $("ai-hand").innerHTML = G.ai.map((_, i) =>
-    `<div class="card back" style="${fanTilt(i, G.ai.length)}" aria-hidden="true"></div>`).join("");
-
-  // centre trick slots
-  const slotYou = $("slot-you"), slotAi = $("slot-ai");
-  slotYou.className = "slot" + (G.lastWinner === "you" ? " won" : "");
-  slotAi.className = "slot" + (G.lastWinner === "ai" ? " won" : "");
-  slotYou.innerHTML = G.trick.you
-    ? cardHTML(G.trick.you, G.justPlayed === "you" ? "played-you" : "") : "You";
-  slotAi.innerHTML = G.trick.ai
-    ? cardHTML(G.trick.ai, G.justPlayed === "ai" ? "played-ai" : "") : "Laras";
-
-  // your hand: legal cards glow, locked cards dim
-  const yourTurn = G.screen === "playing" && !G.busy && !G.trick.you &&
-    (G.leader === "you" || G.trick.ai);
-  const legal = yourTurn ? legalCards(G.you, G.trick.ai) : [];
-  const fresh = Date.now() - G.dealtAt < 900;
-  $("player-hand").innerHTML = G.you.map((card, i) => {
-    const isLegal = legal.includes(card);
-    const cls = yourTurn ? (isLegal ? "legal" : "illegal") : "";
-    const s = suitOf(card), isTrump = card.suit === G.trump;
-    return `<div class="card ${isTrump ? "trump" : ""} ${cls} ${fresh ? "dealt" : ""}"
-        style="${fanTilt(i, G.you.length)}; animation-delay:${fresh ? i * 70 : 0}ms"
-        ${isLegal ? `tabindex="0" role="button" data-play="${i}"` : ""}
-        aria-label="${s.name} ${card.value}${isTrump ? ", trump" : ""}${yourTurn && !isLegal ? ", locked: follow suit" : ""}">
-      ${isLegal ? `<span class="key-hint">${i + 1}</span>` : ""}
-      ${isTrump ? '<span class="trump-tag">TRUMP</span>' : ""}
-      <div class="corner" style="color:${s.color}"><div class="v">${card.value}</div><div class="s">${s.short}</div></div>
-      <div class="motif">${motifSVG(card.suit, s.color)}</div>
-      <div class="band" style="color:${s.color}">${s.short}</div>
-      <div class="corner br" style="color:${s.color}"><div class="v">${card.value}</div><div class="s">${s.short}</div></div>
-    </div>`;
-  }).join("");
-  $("player-hand").querySelectorAll("[data-play]").forEach((el) => {
-    el.addEventListener("click", () => playYou(Number(el.dataset.play)));
-    el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playYou(Number(el.dataset.play)); }
-    });
-  });
-
-  // turn labels + prompt: always say whose move it is and what is legal
-  const aiTurn = G.screen === "playing" && !yourTurn && !G.trick.ai;
-  $("you-label").classList.toggle("active", yourTurn);
-  $("ai-label").classList.toggle("active", aiTurn || (!!G.trick.ai && !G.trick.you));
-  let prompt = "";
-  if (G.screen === "playing") {
-    if (G.trick.you && G.trick.ai) prompt = "…";
-    else if (yourTurn && G.trick.ai) {
-      const led = G.trick.ai;
-      const mustFollow = G.you.some((c) => c.suit === led.suit);
-      prompt = mustFollow
-        ? `Laras led <b>${cardName(led)}</b> — follow <b>${suitOf(led).name}</b>: play a glowing card.`
-        : `Laras led <b>${cardName(led)}</b> — no ${suitOf(led).short} in hand: <b>trump it</b> or shed a low card.`;
-    } else if (yourTurn) prompt = `Your lead — open with any card. <b>${trumpSuit.short}</b> is trump.`;
-    else if (G.trick.you) prompt = "Laras is choosing her answer…";
-    else prompt = "Laras leads this trick…";
-  }
-  $("prompt").innerHTML = prompt;
-
-  $("log").innerHTML = G.log.slice(0, 5)
-    .map((e) => `<div class="entry ${e.cls}">${e.text}</div>`).join("") ||
-    '<div class="entry">No tricks played yet.</div>';
-}
-
-/* ---------- title fan: the three motif 10s ---------- */
-function renderTitle() {
-  G.trump = SUITS[G.matchNo % SUITS.length].id;
-  const fanOrder = [SUITS[2], SUITS[0], SUITS[1]]; // match-1 trump sits centre, tag visible
-  $("title-fan").innerHTML = fanOrder.map((s, i) => {
-    const html = cardHTML({ suit: s.id, value: 10 });
-    return html.replace('class="card', `style="${fanTilt(i, 3)}" class="card`);
-  }).join("");
-  $("title-trump-note").textContent =
-    `Match 1 trump: ${suitOf({ suit: G.trump }).name} · 6 cards each · about two minutes a match`;
-}
-
-/* ---------- staged states for screenshots (?shot=title|play|win|loss) ---------- */
-function stageShot(kind) {
-  if (kind === "title") { renderTitle(); render(); return; }
-  G.screen = "playing"; G.matchNo = 2; G.trump = "kawung";
-  $("title-screen").hidden = true;
-  if (kind === "play") {
-    G.score = { you: 1, ai: 1 }; G.trickNo = 3; G.leader = "ai";
-    G.history = ["ai", "you"];
-    G.ai = [{ suit: "mendung", value: 8 }, { suit: "kawung", value: 4 }, { suit: "parang", value: 2 }];
-    G.trick = { you: null, ai: { suit: "parang", value: 7 } };
-    G.you = [
-      { suit: "mendung", value: 10 }, { suit: "kawung", value: 6 },
-      { suit: "parang", value: 9 }, { suit: "parang", value: 2 },
-    ];
-    G.log = [
-      { cls: "win", text: "Trick 2: You take it — Kawung 8 vs Mendung 10 (trump!)" },
-      { cls: "lose", text: "Trick 1: Laras takes it — Parang 5 vs Parang 8" },
-    ];
-    setBanner("");
-    render();
-  } else if (kind === "win" || kind === "loss") {
-    const win = kind === "win";
-    G.score = win ? { you: 4, ai: 2 } : { you: 2, ai: 4 };
-    G.history = win ? ["you", "ai", "you", "you", "ai", "you"] : ["ai", "you", "ai", "ai", "you", "ai"];
-    G.trickNo = 6; G.you = []; G.ai = [];
-    G.trick = { you: null, ai: null };
-    G.log = [{ cls: win ? "win" : "lose",
-      text: `Trick 6: ${win ? "You take it" : "Laras takes it"} — Kawung 10 vs Parang 9 (trump!)` }];
-    render();
-    endMatch();
-  }
-}
-
-/* ---------- input ---------- */
-document.querySelectorAll(".diff-btn").forEach((b) => {
-  const paint = () => b.style.cssText = b.dataset.diff === G.difficulty
-    ? "background:var(--gold);color:#2a1a0c;font-weight:800" : "";
-  paint();
-  b.addEventListener("click", () => {
-    G.difficulty = b.dataset.diff;
-    document.querySelectorAll(".diff-btn").forEach((x) =>
-      x.style.cssText = x.dataset.diff === G.difficulty
-        ? "background:var(--gold);color:#2a1a0c;font-weight:800" : "");
-  });
-});
-$("play-btn").addEventListener("click", startMatch);
-$("rematch-btn").addEventListener("click", startMatch);
-$("help-btn").addEventListener("click", () => { $("help-screen").hidden = false; });
-$("help-close").addEventListener("click", () => { $("help-screen").hidden = true; });
-$("sound-btn").addEventListener("click", toggleSound);
-function toggleSound() {
-  soundOn = !soundOn;
-  $("sound-btn").textContent = `Sound: ${soundOn ? "on" : "off"}`;
-}
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && G.screen === "title") startMatch();
-  else if (e.key === "Enter" && G.screen === "over" && $("help-screen").hidden) startMatch();
-  else if (e.key.toLowerCase() === "h") $("help-screen").hidden = !$("help-screen").hidden;
-  else if (e.key.toLowerCase() === "m") toggleSound();
-  else if (/^[1-6]$/.test(e.key)) playYou(Number(e.key) - 1);
-});
-
-/* ---------- boot ---------- */
-const shot = params.get("shot");
-if (shot) stageShot(shot);
-else { renderTitle(); render(); }
-</script>
-</body>
-</html>
+stage(params.get("shot")||"title");
+</script></body></html>
