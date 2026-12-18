@@ -82,14 +82,14 @@
   kbd{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); border-bottom-width:2px;
       border-radius:4px; padding:0 5px; font-family:inherit; font-size:11px;}
   #table{flex:1; position:relative; display:flex; flex-direction:column; align-items:center; min-width:0;
-    padding:6px 10px 4px;}
+    padding:4px 10px 6px;}
   .hand-label{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:#d8c49a; display:flex; gap:8px; align-items:center;}
   .hand-label .turn-dot{width:8px;height:8px;border-radius:50%;background:#5a4630;}
   .hand-label.active{color:var(--gold2);}
   .hand-label.active .turn-dot{background:var(--gold); box-shadow:0 0 8px var(--gold);}
   .hand{display:flex; justify-content:center; align-items:flex-end;}
-  #ai-hand{height:86px; align-items:flex-start; padding-top:4px;}
-  #player-hand{height:128px;}
+  #ai-hand{height:80px; align-items:flex-start; padding-top:2px;}
+  #player-hand{height:116px; align-items:flex-end; padding-bottom:2px;}
   .card{
     position:relative; border-radius:10px; background:linear-gradient(160deg,#fdf6e3,var(--cream2));
     color:var(--ink); box-shadow:0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(120,84,30,.35);
@@ -105,7 +105,7 @@
   .card .band{position:absolute; left:0; right:0; bottom:27px; text-align:center; font-size:9.5px;
     letter-spacing:.16em; text-transform:uppercase; font-weight:700;}
   .card.trump{box-shadow:0 6px 16px rgba(0,0,0,.55), inset 0 0 0 2px var(--gold), 0 0 14px rgba(217,164,65,.45);}
-  .card .trump-tag{position:absolute; top:-9px; right:-6px; background:var(--gold); color:#2a1a0c;
+  .card .trump-tag{position:absolute; top:-9px; right:4px; background:var(--gold); color:#2a1a0c;
     font-size:9px; font-weight:800; letter-spacing:.1em; padding:2px 7px; border-radius:999px;
     box-shadow:0 2px 6px rgba(0,0,0,.5); z-index:2;}
   .back{
@@ -117,19 +117,19 @@
   }
   .back::after{content:"BATIK"; position:absolute; left:0; right:0; bottom:9px; text-align:center;
     font-size:9px; letter-spacing:.34em; color:var(--gold2); font-weight:700;}
-  #ai-hand .card{width:58px; height:82px; margin:0 -7px; transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));}
-  #player-hand .card{width:88px; height:122px; margin:0 -6px; transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));
+  #ai-hand .card{width:54px; height:76px; margin:0 -5px; transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));}
+  #player-hand .card{width:82px; height:112px; margin:0 -1px; transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));
     transition:transform .16s ease, filter .16s ease;}
   #player-hand .card.legal{cursor:pointer;}
   #player-hand .card.legal:hover,#player-hand .card.legal:focus-visible{
     transform:rotate(0deg) translateY(-20px) scale(1.05); z-index:4; outline:none;
     box-shadow:0 14px 26px rgba(0,0,0,.6), inset 0 0 0 2px var(--gold), 0 0 18px rgba(217,164,65,.65);}
   #player-hand .card.illegal{filter:grayscale(.55) brightness(.62);}
-  #player-hand .card .key-hint{position:absolute; top:-11px; left:-7px; width:19px; height:19px; border-radius:50%;
+  #player-hand .card .key-hint{position:absolute; top:-11px; left:-9px; width:19px; height:19px; border-radius:50%;
     background:#1c1106; color:var(--gold2); border:1px solid var(--gold); font-size:11px; font-weight:700;
     display:flex; align-items:center; justify-content:center; z-index:2;}
   #center{flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:0;}
-  #trick{display:flex; align-items:center; gap:54px; height:116px; padding:10px 46px; border-radius:50%;
+  #trick{display:flex; align-items:center; gap:54px; height:108px; padding:6px 46px; border-radius:50%;
     background:radial-gradient(closest-side, rgba(217,164,65,.13), rgba(217,164,65,.03) 72%, transparent);
     box-shadow:inset 0 0 0 1.5px rgba(217,164,65,.28), inset 0 0 0 9px rgba(0,0,0,.14);}
   .slot{width:80px; height:112px; border:2px dashed rgba(217,164,65,.4); border-radius:12px;
@@ -151,7 +151,7 @@
   .played-ai{animation:play-in-ai .38s ease both;}
   .banner-pop{animation:banner-pop .4s ease both;}
   .overlay{position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
-    background:radial-gradient(900px 500px at 50% 42%, rgba(61,39,18,.88), rgba(10,6,2,.94));}
+    background:radial-gradient(900px 500px at 50% 42%, rgba(48,30,14,.97), rgba(8,5,2,.99));}
   .overlay[hidden]{display:none;}
   .sheet{text-align:center; max-width:860px; padding:10px 30px; position:relative;}
   .kicker{letter-spacing:.34em; font-size:12px; color:var(--gold); text-transform:uppercase;}
@@ -159,8 +159,8 @@
      text-shadow:0 4px 24px rgba(0,0,0,.8); margin:6px 0 2px;}
   h1 .gold{color:var(--gold2);}
   .tagline{font-size:15.5px; color:#e8d9b8; margin-bottom:4px;}
-  .fan{display:flex; justify-content:center; height:132px; align-items:flex-end; margin:2px 0 8px;}
-  .fan .card{width:94px; height:130px; margin:0 -16px; transform:rotate(var(--tilt)) translateY(var(--lift));}
+  .fan{display:flex; justify-content:center; height:112px; align-items:flex-end; margin:0 0 6px;}
+  .fan .card{width:84px; height:112px; margin:0 -13px; transform:rotate(var(--tilt)) translateY(var(--lift));}
   .rules{display:flex; gap:12px; justify-content:center; margin:6px 0 12px;}
   .rule-card{width:238px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,.38);
     padding:10px 13px; font-size:13px; line-height:1.45; color:#e8d9b8; text-align:left;}
@@ -173,7 +173,7 @@
   .big-btn:hover{filter:brightness(1.08);}
   .sub-note{margin-top:10px; font-size:12.5px; color:#bfa77e;}
   .final-score{font-family:Georgia,serif; font-size:76px; color:var(--gold2); line-height:1; margin:4px 0;}
-  .petal{position:absolute; width:11px; height:16px; border-radius:60% 0 60% 0; opacity:.9; pointer-events:none;}
+  .petal{position:absolute; width:8px; height:12px; border-radius:60% 0 60% 0; opacity:.75; pointer-events:none;}
   @keyframes fall{from{transform:translateY(-30px) rotate(0deg);} to{transform:translateY(430px) rotate(340deg);}}
   .help-list{text-align:left; font-size:15px; line-height:1.65; color:#e8d9b8; max-width:560px; margin:10px auto 18px;}
   .help-list b{color:var(--gold2);}
@@ -247,6 +247,11 @@
       <div class="rule-card"><b>1 · Follow the motif</b>Answer the led suit if you hold it. Locked cards dim so you always know your legal plays.</div>
       <div class="rule-card"><b>2 · Trump rules</b>The golden-tagged motif beats every other suit. Spend your trumps wisely — Laras counts them.</div>
       <div class="rule-card"><b>3 · Win the cloth</b>Take the most of 6 tricks to win the match, then rematch under a new trump.</div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:10px">
+      <span style="font-size:12px;letter-spacing:.18em;color:var(--gold)">LARAS:</span>
+      <button class="hbtn diff-btn" data-diff="casual" type="button">Casual</button>
+      <button class="hbtn diff-btn" data-diff="master" type="button">Master</button>
     </div>
     <button class="big-btn" id="play-btn" type="button">▶&nbsp; Start the duel</button>
     <div class="sub-note" id="title-trump-note"></div>
@@ -353,7 +358,7 @@ const G = {
   series: { you: 0, ai: 0, draws: 0 },
   trickNo: 1, busy: false, lastWinner: null, log: [], history: [],
   justPlayed: null,         // "you" | "ai" for the entry animation
-  dealtAt: 0,
+  dealtAt: 0, difficulty: "master",
 };
 
 function buildDeck() {
@@ -406,6 +411,8 @@ const cardName = (c) => `${suitOf(c).short} ${c.value}`;
 function aiChoose() {
   const led = G.trick.you;
   const legal = legalCards(G.ai, led);
+  if (G.difficulty === "casual" && rand() < 0.35)
+    return legal[Math.floor(rand() * legal.length)];
   if (led) {
     const winners = legal.filter((c) => trickWinner(led, c) === "follower")
       .sort((a, b) => (a.suit === G.trump) - (b.suit === G.trump) || a.value - b.value);
@@ -532,10 +539,10 @@ function petals() {
   const sheet = $("end-sheet");
   sheet.querySelectorAll(".petal").forEach((p) => p.remove());
   const colors = ["#d9a441", "#2e6fb7", "#b5442c", "#f0c877"];
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 22; i++) {
     const p = document.createElement("span");
     p.className = "petal";
-    p.style.left = `${rand() * 96}%`;
+    p.style.left = `${i % 2 ? 82 + rand() * 16 : rand() * 16}%`;
     p.style.top = "-24px";
     p.style.background = colors[i % colors.length];
     p.style.animation = `fall ${2.4 + rand() * 1.8}s ease-in ${-rand() * 2.2}s both`;
@@ -560,7 +567,7 @@ function cardHTML(card, extraClass = "") {
 }
 function fanTilt(i, n) {
   const mid = (n - 1) / 2;
-  return `--tilt:${(i - mid) * 3.2}deg; --lift:${Math.abs(i - mid) * 5}px;`;
+  return `--tilt:${(i - mid) * 1.8}deg; --lift:${Math.abs(i - mid) * 2.5}px;`;
 }
 function setBanner(text) {
   const b = $("banner");
@@ -703,6 +710,17 @@ function stageShot(kind) {
 }
 
 /* ---------- input ---------- */
+document.querySelectorAll(".diff-btn").forEach((b) => {
+  const paint = () => b.style.cssText = b.dataset.diff === G.difficulty
+    ? "background:var(--gold);color:#2a1a0c;font-weight:800" : "";
+  paint();
+  b.addEventListener("click", () => {
+    G.difficulty = b.dataset.diff;
+    document.querySelectorAll(".diff-btn").forEach((x) =>
+      x.style.cssText = x.dataset.diff === G.difficulty
+        ? "background:var(--gold);color:#2a1a0c;font-weight:800" : "");
+  });
+});
 $("play-btn").addEventListener("click", startMatch);
 $("rematch-btn").addEventListener("click", startMatch);
 $("help-btn").addEventListener("click", () => { $("help-screen").hidden = false; });
