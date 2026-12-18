@@ -9,7 +9,7 @@ master. Three original batik motifs are the suits (Mega Mendung, Kawung,
 Parang; values 1–10), one motif is trump each match and rotates every rematch.
 Follow suit if you can, steal tricks with trump, take the most of six tricks to
 win the cloth. Legal cards glow, locked cards dim, and the score, trump, trick
-log and whose turn it is are always on screen.
+history, log and whose turn it is are always on screen.
 
 Everything is original and self-contained: `game/index.html` is one static file
 with inline CSS, inline SVG motif art and a WebAudio synth — no libraries, no
